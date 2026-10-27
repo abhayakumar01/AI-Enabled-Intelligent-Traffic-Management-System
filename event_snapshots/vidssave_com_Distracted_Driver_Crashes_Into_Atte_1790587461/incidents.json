@@ -1,0 +1,56 @@
+[
+  {
+    "frame": 240,
+    "timestamp": 8.0,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Distracted_Driver_Crashes_Into_Atte_1790587461\\confirmed_accident_240_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 248,
+    "timestamp": 8.266666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Distracted_Driver_Crashes_Into_Atte_1790587461\\confirmed_accident_248_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 318,
+    "timestamp": 10.6,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Distracted_Driver_Crashes_Into_Atte_1790587461\\confirmed_accident_318_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 366,
+    "timestamp": 12.2,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Distracted_Driver_Crashes_Into_Atte_1790587461\\confirmed_accident_366_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 376,
+    "timestamp": 12.533333333333333,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Distracted_Driver_Crashes_Into_Atte_1790587461\\confirmed_accident_376_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 387,
+    "timestamp": 12.9,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Distracted_Driver_Crashes_Into_Atte_1790587461\\confirmed_accident_387_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 394,
+    "timestamp": 13.133333333333333,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Distracted_Driver_Crashes_Into_Atte_1790587461\\confirmed_accident_394_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 412,
+    "timestamp": 13.733333333333333,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Distracted_Driver_Crashes_Into_Atte_1790587461\\confirmed_accident_412_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 424,
+    "timestamp": 14.133333333333333,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Distracted_Driver_Crashes_Into_Atte_1790587461\\confirmed_accident_424_detector.jpg",
+    "track_id": -1
+  }
+]

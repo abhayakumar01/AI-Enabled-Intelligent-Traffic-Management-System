@@ -1,6 +1,5 @@
-path: datasets/accident
-train: images/train
-val: images/val
+train: datasets/accident/images/train
+val: datasets/accident/images/val
 
 # Class order follows NikhilGarg07/YOLO-Accident-Detection.
 names:

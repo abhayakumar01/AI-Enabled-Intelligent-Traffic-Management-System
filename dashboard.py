@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import tempfile
 import time
 from pathlib import Path
@@ -18,9 +19,27 @@ from video_processor import process_video
 
 ROOT = Path(__file__).parent
 OUTPUT_ROOT = ROOT / "event_snapshots"
-MODEL_PATH = ROOT / "accident_best.pt"
-if not MODEL_PATH.exists():
-    MODEL_PATH = ROOT / "yolov8s.pt"
+
+ACCIDENT_CANDIDATES = [
+    ROOT / "accident_best.pt",
+    ROOT / "runs" / "accident" / "yolov8s_accident" / "weights" / "best.pt",
+    ROOT / "runs" / "detect" / "runs" / "accident" / "yolov8s_accident" / "weights" / "best.pt",
+    ROOT / "runs" / "detect" / "runs" / "accident" / "yolov8s_accident-3" / "weights" / "best.pt",
+    ROOT / "runs" / "detect" / "runs" / "accident" / "yolov8s_accident-2" / "weights" / "best.pt",
+    ROOT / "yolov8s.pt",
+]
+ACCIDENT_MODEL_PATH = next((path for path in ACCIDENT_CANDIDATES if path.exists()), ROOT / "yolov8s.pt")
+VEHICLE_MODEL_PATH = ROOT / "yolov8s.pt"
+if not VEHICLE_MODEL_PATH.exists():
+    VEHICLE_MODEL_PATH = ROOT / "yolov8n.pt"
+
+CLASSIFIER_CANDIDATES = [
+    ROOT / "runs" / "classify" / "runs" / "classify" / "accident_cls" / "weights" / "best.pt",
+    ROOT / "runs" / "classify" / "runs" / "accident" / "weights" / "best.pt",
+    ROOT / "runs" / "classify" / "runs" / "classify" / "accident" / "weights" / "best.pt",
+    ROOT / "accident_classifier.pt",
+]
+CLASSIFIER_PATH = next((path for path in CLASSIFIER_CANDIDATES if path.exists()), ROOT / "runs" / "classify" / "runs" / "classify" / "accident_cls" / "weights" / "best.pt")
 
 DEFAULT_SENDER_EMAIL = "abhayajb999@gmail.com"
 
@@ -36,7 +55,19 @@ def parse_email_list(value: str) -> str:
 
 @st.cache_resource
 def load_model() -> YOLO:
-    return YOLO(str(MODEL_PATH))
+    return YOLO(str(ACCIDENT_MODEL_PATH))
+
+
+@st.cache_resource
+def load_vehicle_model() -> YOLO:
+    return YOLO(str(VEHICLE_MODEL_PATH))
+
+
+@st.cache_resource
+def load_accident_classifier() -> YOLO | None:
+    if not CLASSIFIER_PATH.exists():
+        return None
+    return YOLO(str(CLASSIFIER_PATH))
 
 
 st.set_page_config(page_title="AI Traffic Management System", layout="wide")
@@ -57,32 +88,32 @@ st.subheader("Processing settings")
 settings_col, timing_col = st.columns(2)
 with settings_col:
     confidence = st.slider(
-        "Detection confidence (0.10-0.80)",
-        min_value=0.10,
-        max_value=0.80,
-        value=0.20,
+        "Detection confidence (0.08-0.60)",
+        min_value=0.08,
+        max_value=0.60,
+        value=0.15,
         step=0.05,
         format="%.2f",
-        help="Lower values detect more objects but may include more false detections.",
+        help="Use a moderate threshold for real accident clips; this is realistic for short, noisy traffic videos.",
     )
 with timing_col:
     alert_frames = st.number_input(
         "Accident alert delay (frames)",
         min_value=5,
         max_value=300,
-        value=15,
+        value=10,
         step=5,
         format="%d",
-        help="Show an alert after the same tracked vehicle appears stopped for this many frames.",
+        help="A shorter alert window fits real accident clips without waiting too long.",
     )
     confirmation_frames = st.number_input(
         "Accident confirmation delay (frames)",
         min_value=int(alert_frames) + 1,
         max_value=600,
-        value=max(45, int(alert_frames) + 1),
+        value=max(25, int(alert_frames) + 5),
         step=5,
         format="%d",
-        help="Save an incident image only after this longer stopped period is reached.",
+        help="Set the confirmation time high enough to avoid false positives on brief slowdowns.",
     )
 st.caption("The confirmation delay must always be longer than the alert delay.")
 
@@ -149,23 +180,35 @@ if brevo_test:
 start = st.button("Start video processing", type="primary", disabled=video is None)
 
 if start and video is not None:
-    run_dir = OUTPUT_ROOT / f"{Path(video.name).stem}_{int(time.time())}"
+    safe_video_name = re.sub(r"[^A-Za-z0-9_-]+", "_", Path(video.name).stem).strip("_")[:48]
+    run_dir = OUTPUT_ROOT / f"{safe_video_name or 'video'}_{int(time.time())}"
     with tempfile.NamedTemporaryFile(delete=False, suffix=Path(video.name).suffix) as temp_file:
         temp_file.write(video.getbuffer())
         video_path = Path(temp_file.name)
 
     frame_view = st.empty()
     status_view = st.empty()
-    progress = st.progress(0, text=f"Loading {MODEL_PATH.name}...")
+    classifier_status = " with accident classifier" if CLASSIFIER_PATH.exists() else ""
+    progress = st.progress(0, text=f"Loading {ACCIDENT_MODEL_PATH.name}{classifier_status}...")
     metrics = st.columns(8)
     metric_slots = [column.empty() for column in metrics]
     incident_view = st.container()
+    updates = None
     try:
         os.environ["BREVO_API_KEY"] = brevo_api_key.strip()
         os.environ["BREVO_SENDER_EMAIL"] = sender_email.strip() or DEFAULT_SENDER_EMAIL
         os.environ["BREVO_RECIPIENT_EMAIL"] = parse_email_list(recipient_emails)
 
-        updates = process_video(video_path, load_model(), run_dir, confidence=float(confidence), alert_frames=int(alert_frames), confirmation_frames=int(confirmation_frames))
+        updates = process_video(
+            video_path,
+            load_model(),
+            run_dir,
+            confidence=float(confidence),
+            alert_frames=int(alert_frames),
+            confirmation_frames=int(confirmation_frames),
+            accident_classifier=load_accident_classifier(),
+            vehicle_model=load_vehicle_model(),
+        )
         last_update = None
         saved = 0
         for update in updates:
@@ -192,7 +235,11 @@ if start and video is not None:
                 saved += 1
                 with incident_view:
                     st.error(f"Confirmed accident at {incident.timestamp:.1f}s")
-                    st.image(incident.image_path, caption=incident.image_path, use_container_width=True)
+                    try:
+                        snapshot_bytes = Path(incident.image_path).read_bytes()
+                        st.image(snapshot_bytes, caption=incident.image_path, use_container_width=True)
+                    except (OSError, ValueError) as error:
+                        st.warning(f"Incident snapshot could not be displayed: {error}")
                     try:
                         send_confirmed_accident_email(
                             incident.image_path,
@@ -224,7 +271,12 @@ if start and video is not None:
     except Exception as error:
         st.error(f"Video processing failed: {error}")
     finally:
-        video_path.unlink(missing_ok=True)
+        if updates is not None:
+            updates.close()
+        try:
+            video_path.unlink(missing_ok=True)
+        except PermissionError:
+            st.warning("The uploaded video is still locked by OpenCV and could not be removed yet.")
 
 st.divider()
 st.subheader("Latest Camera Data")

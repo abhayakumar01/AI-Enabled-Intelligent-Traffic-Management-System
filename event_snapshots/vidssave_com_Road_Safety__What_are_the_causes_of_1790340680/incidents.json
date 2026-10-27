@@ -1,0 +1,38 @@
+[
+  {
+    "frame": 336,
+    "timestamp": 11.2,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Road_Safety__What_are_the_causes_of_1790340680\\confirmed_accident_336_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 507,
+    "timestamp": 16.9,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Road_Safety__What_are_the_causes_of_1790340680\\confirmed_accident_507_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 543,
+    "timestamp": 18.1,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Road_Safety__What_are_the_causes_of_1790340680\\confirmed_accident_543_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 576,
+    "timestamp": 19.2,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Road_Safety__What_are_the_causes_of_1790340680\\confirmed_accident_576_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 637,
+    "timestamp": 21.233333333333334,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Road_Safety__What_are_the_causes_of_1790340680\\confirmed_accident_637_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 657,
+    "timestamp": 21.9,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Road_Safety__What_are_the_causes_of_1790340680\\confirmed_accident_657_detector.jpg",
+    "track_id": -1
+  }
+]

@@ -1,218 +1,175 @@
 # AI-Enabled Intelligent Traffic Management System
 
-A computer vision and AI-based traffic monitoring project designed to detect vehicles, monitor traffic density, detect potential accidents, and prioritize emergency vehicles. The system uses YOLOv8, OpenCV, and Streamlit to process video and present a live dashboard for traffic control and incident monitoring.
+This project is the finalized version of the accident-aware traffic monitoring dashboard. It combines vehicle detection, accident confidence evaluation, multi-frame validation, and snapshot saving for confirmed incidents.
+
+## What is active in this project
+
+The working pipeline is:
+
+- Streamlit dashboard in `dashboard.py`
+- Video processing and detection logic in `video_processor.py`
+- Accident model training in `train_accident_model.py`
+- YOLO dataset config in `accident_dataset.yaml`
+- Brevo alert integration in `brevo_alerts.py`
+
+The dashboard uses the trained custom accident model when available, then falls back to the general YOLO weights if required.
 
 ---
 
-## 1. Project Overview
-
-This project helps automate traffic management by analyzing road footage and identifying key conditions such as:
-
-- vehicle counts by type
-- traffic density level
-- accident or stopped-vehicle warning
-- emergency vehicle detection
-- snapshot saving for confirmed incidents
-- Brevo email notifications for confirmed accident alerts
-
-The app is built as a dashboard-driven system that can process uploaded traffic video and visualize the detected results in real time.
-
----
-
-## 2. Features
-
-- Real-time vehicle detection using YOLOv8
-- Traffic density estimation
-- Accident alert and confirmation logic
-- Emergency vehicle priority detection
-- Streamlit-based monitoring dashboard
-- Incident snapshot saving to the event_snapshots folder
-- Optional email notifications through Brevo
-- Model fallback to YOLOv8 base weights if custom accident model is not available
-
----
-
-## 3. Technologies Used
-
-- Python 3.10+
-- OpenCV
-- Ultralytics YOLOv8
-- Streamlit
-- NumPy
-- Pandas
-- TensorFlow / PyTorch dependency stack via YOLOv8
-- Brevo API for sending email alerts
-
----
-
-## 4. Project Structure
+## Final project structure
 
 ```text
 AI-Enabled-Intelligent-Traffic-Management-System/
 ├── README.md
 ├── requirements.txt
-├── main.py
 ├── dashboard.py
-├── detector.py
-├── emergency.py
-├── signal_control.py
-├── accident.py
-├── prediction.py
-├── utils.py
-├── shared_data.py
 ├── video_processor.py
-├── brevo_alerts.py
 ├── train_accident_model.py
+├── prepare_yolo_accident_dataset.py
+├── brevo_alerts.py
 ├── accident_dataset.yaml
-├── traffic_data.json
-├── traffic.mp4.mp4
+├── accident_best.pt
 ├── yolov8n.pt
 ├── yolov8s.pt
-├── accident_best.pt   # optional custom trained model
+├── yolov8s-cls.pt
+├── traffic.mp4.mp4
+├── datasets/
+│   └── accident/
+├── runs/
 ├── event_snapshots/
 ├── tests/
-├── video_runs/
+│   ├── test_video_processor_snapshot.py
+│   └── test_train_accident_model.py
+├── .venv/
 └── .git/
 ```
 
----
-
-## 5. Requirements
-
-Before setup, make sure your computer has:
-
-- Python 3.10 or newer
-- pip installed
-- Git installed
-- A working GPU is optional, but CPU works for basic testing
-- An internet connection to install dependencies
+The unused prototype scripts and temporary artifacts were removed to keep the project focused on the active runtime flow.
 
 ---
 
-## 6. Setup Instructions on a New Computer
+## Requirements
 
-### Step 1: Clone the project
+- Python 3.10+
+- pip
+- Git
+- YOLOv8 dependencies from `requirements.txt`
+- Optional: GPU for faster inference
 
-```bash
-git clone https://github.com/your-username/AI-Enabled-Intelligent-Traffic-Management-System.git
-cd AI-Enabled-Intelligent-Traffic-Management-System
-```
+---
 
-If you already have the project folder locally, skip the clone step and move to the next one.
+## Setup
 
-### Step 2: Create a virtual environment
+### 1. Create and activate a virtual environment
 
-On Windows:
+Windows:
 
 ```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 
-On macOS/Linux:
+macOS/Linux:
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
-### Step 3: Install dependencies
+### 2. Install dependencies
 
 ```bash
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-If installation fails on a specific machine, you can install the key packages manually:
+---
 
-```bash
-pip install ultralytics opencv-python numpy pandas streamlit matplotlib torch tensorflow
-```
-
-### Step 4: Confirm the project runs
+## Run the dashboard
 
 From the project root:
 
 ```bash
-python -m streamlit run dashboard.py
+python -m streamlit run dashboard.py --server.address 0.0.0.0 --server.port 8501
 ```
 
-The dashboard should open in your browser at:
+You can open the app at:
 
 ```text
 http://localhost:8501
 ```
 
-If the app is already configured locally, it may also be launched from a terminal with:
+If port 8501 is occupied, start the app on another free port, for example:
 
 ```bash
-streamlit run dashboard.py
+python -m streamlit run dashboard.py --server.address 0.0.0.0 --server.port 8507
 ```
 
 ---
 
-## 7. Running the Application
+## Dashboard tuning parameters
 
-### Launch dashboard
+These values should be adjusted directly in the dashboard before starting the video processing:
 
-```bash
-python -m streamlit run dashboard.py
+### 1. Detection confidence
+
+Controls the detection threshold for the object detector.
+
+Recommended starting value:
+
+```text
+0.15
 ```
 
-### Upload a video
+Higher values reduce false alarms but may miss weak detections. Lower values increase sensitivity and can cause false positives.
 
-1. Open the dashboard in the browser.
-2. Upload a video file such as mp4, avi, mov, or mkv.
-3. Adjust confidence and accident alert timing settings.
-4. Click Start video processing.
+### 2. Accident alert delay (frames)
 
-The app will:
+This is the early warning threshold before a full accident confirmation.
 
-- detect vehicles in frames
-- estimate traffic conditions
-- show accident alerts
-- save incident snapshots when confirmed
-- optionally send emails via Brevo
+Recommended starting value:
+
+```text
+10
+```
+
+### 3. Accident confirmation delay (frames)
+
+This is the threshold required before the system saves a confirmed snapshot.
+
+Recommended starting value:
+
+```text
+25 to 30
+```
+
+It must remain greater than the alert delay. In the current logic, the system is designed to trigger only when the accident score is high and the vehicle movement stays low over several frames, which reduces false positives.
 
 ---
 
-## 8. Optional: Brevo Email Alerts
+## Trained model behavior
 
-To enable email notifications for confirmed accident incidents, set environment variables before starting the dashboard.
+The dashboard prefers the custom accident model first:
 
-### Windows PowerShell
-
-```powershell
-$env:BREVO_API_KEY = "your-api-key"
-$env:BREVO_SENDER_EMAIL = "verified-sender@example.com"
-$env:BREVO_RECIPIENT_EMAIL = "recipient@example.com"
-$env:BREVO_SENDER_NAME = "AI Traffic Management System"
-python -m streamlit run dashboard.py
+```text
+accident_best.pt
 ```
 
-### macOS/Linux
+If that model is missing, it falls back to YOLO base weights.
+
+The custom accident model is trained using:
 
 ```bash
-export BREVO_API_KEY="your-api-key"
-export BREVO_SENDER_EMAIL="verified-sender@example.com"
-export BREVO_RECIPIENT_EMAIL="recipient@example.com"
-export BREVO_SENDER_NAME="AI Traffic Management System"
-python -m streamlit run dashboard.py
+python train_accident_model.py --epochs 100 --imgsz 960 --batch 8
 ```
 
-Important notes:
+If your dataset is elsewhere:
 
-- The sender email must be verified in Brevo.
-- Use the Brevo API key, not the SMTP key.
-- The API key should be kept in environment variables and not committed to the repository.
+```bash
+python train_accident_model.py --dataset-root "C:\path\to\datasets\accident" --epochs 100 --imgsz 960 --batch 8
+```
 
----
-
-## 9. Accident Model Training
-
-The project supports a custom accident-detection model. If a trained model is not present, the dashboard falls back to the default YOLOv8 weights.
-
-### Recommended dataset structure
+The dataset must contain:
 
 ```text
 datasets/accident/
@@ -222,137 +179,105 @@ datasets/accident/
 ├── labels/
 │   ├── train/
 │   └── val/
-└── data.yaml
+└── accident_dataset.yaml
 ```
 
-### Train the model
+## Model performance report
 
-```bash
-python train_accident_model.py --epochs 100 --imgsz 960 --batch 8
+Evaluate the current custom model on the validation split and generate a Markdown
+report, a binary image-level confusion matrix CSV, and Ultralytics detection
+plots:
+
+```powershell
+python evaluate_accident_model.py
 ```
 
-If your dataset is stored somewhere else:
+The report is written to
+`reports/accident_model_evaluation/model_performance_report.md`. It includes
+detection precision, recall, F1, mAP@0.50, mAP@0.50:0.95, per-class results,
+and image-level accident/no-accident accuracy, precision, recall, specificity,
+and confusion counts. Image-level metrics use a 0.25 confidence threshold by
+default; detection validation uses the configured `val` split. Override the
+checkpoint, dataset, image size, or prediction threshold with `--model`,
+`--data`, `--imgsz`, or `--conf`.
 
-```bash
-python train_accident_model.py --dataset-root "C:\path\to\datasets\accident" --epochs 100 --imgsz 960 --batch 8
-```
+The report labels its image-level accuracy separately because a single
+true-negative count is not defined for object detection. It also records that
+validation results are not a substitute for an independent held-out test set.
 
-After training, place the best model into the project root as:
+---
+
+## Snapshot and incident saving
+
+Confirmed incidents are saved inside:
 
 ```text
-accident_best.pt
+event_snapshots/
 ```
 
-The dashboard will use this custom model automatically when it exists.
+Each incident snapshot is stored as a JPG file with the frame number and event information in the name.
 
 ---
 
-## 10. How the System Works
+## Brevo alerts
 
-```text
-Video input
-    ↓
-OpenCV frame extraction
-    ↓
-YOLOv8 object detection
-    ↓
-Vehicle counting and classification
-    ↓
-Traffic density analysis
-    ↓
-Emergency vehicle check
-    ↓
-Accident alert and confirmation logic
-    ↓
-Snapshot saving + optional Brevo email
-    ↓
-Streamlit dashboard reporting
+If you want accident notifications by email, set the required environment variables before running the dashboard.
+
+Windows PowerShell:
+
+```powershell
+$env:BREVO_API_KEY = "your-api-key"
+$env:BREVO_SENDER_EMAIL = "verified-sender@example.com"
+$env:BREVO_RECIPIENT_EMAIL = "recipient@example.com"
+python -m streamlit run dashboard.py --server.address 0.0.0.0 --server.port 8501
 ```
 
----
-
-## 11. Troubleshooting
-
-### Streamlit does not open
-
-- Make sure the virtual environment is activated.
-- Reinstall dependencies: `pip install -r requirements.txt`
-- Use `python -m streamlit run dashboard.py` instead of `streamlit run` if needed.
-
-### Model errors
-
-- Ensure that `yolov8n.pt` or `yolov8s.pt` is present in the project root.
-- If a custom accident model is missing, the app will fall back to the default YOLO model.
-
-### Video does not process
-
-- Check that your uploaded video file is valid.
-- Confirm the file extension is supported.
-- Ensure OpenCV can read the video in your environment.
-
-### Brevo email fails
-
-- Check the API key.
-- Make sure the sender email is verified in Brevo.
-- Ensure the recipient email is valid.
-- Verify that the environment variables are set before starting the app.
-
----
-
-## 12. Deployment Notes
-
-This project is designed for local testing and monitoring. For a real deployment, you may later add:
-
-- a web server deployment setup
-- persistent storage for snapshots
-- production-ready database logging
-- alert management and dashboard authentication
-- a dedicated camera streaming source instead of uploaded video
-
----
-
-## 13. Project Goals
-
-This project is useful for:
-
-- smart city traffic monitoring
-- intelligent transportation systems
-- road safety analysis
-- emergency vehicle prioritization
-- AI-based traffic signal decision support
-
----
-
-## 14. License
-
-This project is intended for educational, research, and demonstration purposes.
-
----
-
-## 15. Author / Credits
-
-Project developed for AI-driven intelligent transportation and traffic monitoring research.
-
----
-
-## 16. Quick Start Summary
+Linux/macOS:
 
 ```bash
-git clone <repo-url>
-cd AI-Enabled-Intelligent-Traffic-Management-System
-python -m venv venv
-# Windows
-.\venv\Scripts\Activate.ps1
-# macOS/Linux
-# source venv/bin/activate
-pip install -r requirements.txt
-python -m streamlit run dashboard.py
+export BREVO_API_KEY="your-api-key"
+export BREVO_SENDER_EMAIL="verified-sender@example.com"
+export BREVO_RECIPIENT_EMAIL="recipient@example.com"
+python -m streamlit run dashboard.py --server.address 0.0.0.0 --server.port 8501
 ```
 
-Open the app in your browser at:
+---
 
-```text
-http://localhost:8501
+## Validation
+
+The project includes regression tests for the main runtime behavior and
+performance-report calculations:
+
+```bash
+pytest -q tests/test_video_processor_snapshot.py tests/test_train_accident_model.py tests/test_evaluate_accident_model.py
 ```
 
-This is the simplest way to install and run the project on another computer.
+This ensures the snapshot generation and model-selection logic still work after cleanup.
+
+---
+
+## Troubleshooting
+
+### Streamlit launch fails
+
+- Activate the virtual environment.
+- Reinstall dependencies.
+- Try another free port.
+
+### No snapshots are saved
+
+- Check that the upload is a valid video file.
+- Confirm the detection logic triggered a confirmed accident state.
+- Validate the model path is present.
+
+### Too many false accident alerts
+
+- Increase detection confidence.
+- Increase the accident confirmation delay.
+- Use the stricter high-confidence + low-motion trigger logic already built into the app.
+
+---
+
+## Status
+
+This repo is now in a clean, working configuration focused on the live accident-detection dashboard and custom model pipeline. The inactive prototype files, stale outputs, and duplicate scripts have been removed.

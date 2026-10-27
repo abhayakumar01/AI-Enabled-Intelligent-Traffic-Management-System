@@ -1,0 +1,3 @@
+actual \ predicted,accident,no accident
+accident,26,20
+no accident,5,47
