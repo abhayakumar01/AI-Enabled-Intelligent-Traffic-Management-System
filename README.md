@@ -14,6 +14,11 @@ The working pipeline is:
 
 The dashboard uses the trained custom accident model when available, then falls back to the general YOLO weights if required.
 
+## Project flow diagram
+
+See [Project Flow](docs/project-flow.md) for diagrams of the uploaded-video
+monitoring workflow and the dataset/training/evaluation workflow.
+
 ---
 
 ## Final project structure
