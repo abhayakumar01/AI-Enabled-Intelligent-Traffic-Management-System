@@ -222,6 +222,22 @@ event_snapshots/
 
 Each incident snapshot is stored as a JPG file with the frame number and event information in the name.
 
+### Confusion matrix and validation report
+
+A reusable evaluator is included in the repository as:
+
+```text
+evaluate_model.py
+```
+
+Run it from the project root when you have the labeled dataset folders available:
+
+```bash
+python evaluate_model.py --model accident_best.pt --data accident_dataset.yaml --name accident_eval --project runs/evaluation
+```
+
+This will generate a YOLO validation run, save the confusion matrix artifacts, and write a JSON summary report. The stored repository currently lacks the required `datasets/accident/images/train`, `images/val`, `labels/train`, and `labels/val` folders, so a real confusion matrix cannot be produced from this workspace until the dataset is restored or populated.
+
 ---
 
 ## Brevo alerts
