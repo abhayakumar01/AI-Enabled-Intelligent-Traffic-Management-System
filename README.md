@@ -209,6 +209,12 @@ checkpoint, dataset, image size, or prediction threshold with `--model`,
 The report labels its image-level accuracy separately because a single
 true-negative count is not defined for object detection. It also records that
 validation results are not a substitute for an independent held-out test set.
+It additionally reports an image-level ROC curve and AUC, using each image's
+highest accident-box confidence as its score. The curve and its underlying
+threshold data are saved as `image_level_roc_curve.png` and
+`image_level_roc_curve.csv` in the evaluation output directory. This is a
+presence/absence ranking analysis; the separate Ultralytics detection metrics
+and confusion matrix evaluate box-level detections.
 
 ---
 

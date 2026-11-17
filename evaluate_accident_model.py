@@ -3,10 +3,12 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import matplotlib.pyplot as plt
 import yaml
 from ultralytics import YOLO
 
@@ -16,6 +18,7 @@ DEFAULT_MODEL = PROJECT_ROOT / "accident_best.pt"
 DEFAULT_DATA = PROJECT_ROOT / "accident_dataset.yaml"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "reports" / "accident_model_evaluation"
 IMAGE_SUFFIXES = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
+ROC_SCORE_CONFIDENCE = 0.001
 
 
 def resolve_validation_images(data_path: Path) -> Path:
@@ -128,6 +131,90 @@ def calculate_binary_metrics(
     }
 
 
+def calculate_roc_curve(
+    actual: list[bool],
+    scores: list[float],
+) -> tuple[list[tuple[float, float, float]], float]:
+    if len(actual) != len(scores) or not actual:
+        raise ValueError("Actual labels and scores must be non-empty and have equal length")
+    if any(not math.isfinite(score) or not 0 <= score <= 1 for score in scores):
+        raise ValueError("ROC scores must be finite values in [0, 1]")
+
+    positive_count = sum(actual)
+    negative_count = len(actual) - positive_count
+    if not positive_count or not negative_count:
+        raise ValueError("ROC/AUC requires both positive and negative validation examples")
+
+    ranked = sorted(zip(scores, actual), reverse=True)
+    true_positives = 0
+    false_positives = 0
+    points = [(0.0, 0.0, math.inf)]
+    index = 0
+    while index < len(ranked):
+        threshold = ranked[index][0]
+        while index < len(ranked) and ranked[index][0] == threshold:
+            _, is_positive = ranked[index]
+            true_positives += int(is_positive)
+            false_positives += int(not is_positive)
+            index += 1
+        points.append(
+            (
+                false_positives / negative_count,
+                true_positives / positive_count,
+                threshold,
+            )
+        )
+
+    auc = sum(
+        (current_fpr - previous_fpr) * (current_tpr + previous_tpr) / 2
+        for (previous_fpr, previous_tpr, _), (current_fpr, current_tpr, _) in zip(
+            points, points[1:]
+        )
+    )
+    return points, auc
+
+
+def write_roc_csv(
+    points: list[tuple[float, float, float]],
+    output_path: Path,
+) -> None:
+    with output_path.open("w", newline="", encoding="utf-8") as csv_file:
+        writer = csv.writer(csv_file)
+        writer.writerow(["false_positive_rate", "true_positive_rate", "score_threshold"])
+        for false_positive_rate, true_positive_rate, threshold in points:
+            writer.writerow(
+                [
+                    false_positive_rate,
+                    true_positive_rate,
+                    "inf" if math.isinf(threshold) else threshold,
+                ]
+            )
+
+
+def write_roc_plot(
+    points: list[tuple[float, float, float]],
+    auc: float,
+    output_path: Path,
+) -> None:
+    false_positive_rates = [point[0] for point in points]
+    true_positive_rates = [point[1] for point in points]
+    figure, axis = plt.subplots()
+    axis.plot(false_positive_rates, true_positive_rates, label=f"ROC (AUC = {auc:.4f})")
+    axis.plot([0, 1], [0, 1], linestyle="--", color="gray", label="Random classifier")
+    axis.set(
+        xlim=(0, 1),
+        ylim=(0, 1.02),
+        xlabel="False positive rate",
+        ylabel="True positive rate",
+        title="Image-level accident detection ROC",
+    )
+    axis.grid(True, alpha=0.3)
+    axis.legend(loc="lower right")
+    figure.tight_layout()
+    figure.savefig(output_path, dpi=150)
+    plt.close(figure)
+
+
 def format_percent(value: float | None) -> str:
     return "N/A" if value is None else f"{value:.4f} ({value:.1%})"
 
@@ -161,6 +248,8 @@ def write_report(
     model_names: dict[int, str],
     detection_metrics: Any,
     binary_metrics: dict[str, int | float | None],
+    roc_auc: float,
+    roc_score_confidence: float,
     confidence: float,
     iou: float,
 ) -> None:
@@ -257,6 +346,7 @@ def write_report(
             f"| Recall / sensitivity | {format_percent(binary_metrics['recall'])} |",
             f"| Specificity | {format_percent(binary_metrics['specificity'])} |",
             f"| F1 | {format_percent(binary_metrics['f1'])} |",
+            f"| ROC AUC (image-level) | {roc_auc:.4f} |",
             "",
             "### Image-level confusion matrix",
             "",
@@ -266,6 +356,21 @@ def write_report(
             f"| No accident | {binary_metrics['false_positive']} (FP) | {binary_metrics['true_negative']} (TN) |",
             "",
             "[Download the image-level confusion matrix CSV](binary_confusion_matrix.csv).",
+            "",
+            "### Image-level ROC/AUC analysis",
+            "",
+            "For each image, the ROC score is the highest confidence among predicted "
+            "`accident` boxes; images without an accident prediction receive a score of "
+            f"0. Predictions for this analysis use a confidence floor of "
+            f"{roc_score_confidence:.3f}. The ROC curve sweeps score thresholds across "
+            "these image-level scores. This AUC measures accident-presence ranking, "
+            "not bounding-box localization; object-detection AP is reported separately.",
+            "",
+            f"**ROC AUC:** {roc_auc:.4f}",
+            "",
+            "![Image-level accident ROC curve](image_level_roc_curve.png)",
+            "",
+            "[Download image-level ROC points and thresholds](image_level_roc_curve.csv).",
             "",
             "## Detection confusion matrix",
             "",
@@ -311,6 +416,7 @@ def main() -> None:
         raise FileNotFoundError(f"Dataset YAML not found: {data_path}")
     if args.imgsz <= 0 or not 0 <= args.conf <= 1 or not 0 < args.iou <= 1:
         raise ValueError("imgsz must be positive, conf must be in [0, 1], and iou in (0, 1]")
+    roc_score_confidence = min(ROC_SCORE_CONFIDENCE, args.conf)
 
     validation_images = resolve_validation_images(data_path)
     model = YOLO(str(model_path))
@@ -336,10 +442,11 @@ def main() -> None:
     )
 
     predictions: dict[Path, bool] = {}
+    accident_scores: dict[Path, float] = {}
     for result in model.predict(
         source=str(validation_images),
         imgsz=args.imgsz,
-        conf=args.conf,
+        conf=roc_score_confidence,
         iou=args.iou,
         stream=True,
         save=False,
@@ -350,20 +457,33 @@ def main() -> None:
         if image_path not in image_labels:
             raise ValueError(f"Prediction returned an image outside the validation set: {image_path}")
         if result.boxes is None:
-            predictions[image_path] = False
+            accident_score = 0.0
         else:
             predicted_classes = result.boxes.cls.detach().cpu().tolist()
-            predictions[image_path] = any(
-                int(class_id) == accident_class_id for class_id in predicted_classes
+            predicted_confidences = result.boxes.conf.detach().cpu().tolist()
+            accident_score = max(
+                (
+                    float(score)
+                    for class_id, score in zip(predicted_classes, predicted_confidences)
+                    if int(class_id) == accident_class_id
+                ),
+                default=0.0,
             )
+        accident_scores[image_path] = accident_score
+        predictions[image_path] = accident_score >= args.conf
 
-    if predictions.keys() != image_labels.keys():
+    if predictions.keys() != image_labels.keys() or accident_scores.keys() != image_labels.keys():
         missing = sorted(path.name for path in image_labels.keys() - predictions.keys())
         raise RuntimeError(f"Model predictions are missing validation images: {missing}")
 
+    actual_labels = [image_labels[path] for path in image_labels]
     binary_metrics = calculate_binary_metrics(
-        [image_labels[path] for path in image_labels],
+        actual_labels,
         [predictions[path] for path in image_labels],
+    )
+    roc_points, roc_auc = calculate_roc_curve(
+        actual_labels,
+        [accident_scores[path] for path in image_labels],
     )
     confusion_matrix_path = output_dir / "validation" / "confusion_matrix.png"
     if not confusion_matrix_path.is_file():
@@ -371,6 +491,9 @@ def main() -> None:
             f"Ultralytics did not produce the detection confusion matrix: {confusion_matrix_path}"
         )
     write_confusion_csv(binary_metrics, output_dir / "binary_confusion_matrix.csv")
+    roc_curve_path = output_dir / "image_level_roc_curve.png"
+    write_roc_plot(roc_points, roc_auc, roc_curve_path)
+    write_roc_csv(roc_points, output_dir / "image_level_roc_curve.csv")
 
     report_path = output_dir / "model_performance_report.md"
     write_report(
@@ -382,11 +505,14 @@ def main() -> None:
         model_names,
         validation_metrics,
         binary_metrics,
+        roc_auc,
+        roc_score_confidence,
         args.conf,
         args.iou,
     )
     print(f"Performance report: {report_path}")
     print(f"Detection confusion matrix: {confusion_matrix_path}")
+    print(f"Image-level ROC curve (AUC={roc_auc:.4f}): {roc_curve_path}")
 
 
 if __name__ == "__main__":

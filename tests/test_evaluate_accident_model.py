@@ -4,6 +4,7 @@ import pytest
 
 from evaluate_accident_model import (
     calculate_binary_metrics,
+    calculate_roc_curve,
     find_accident_class_id,
     load_image_labels,
     resolve_validation_images,
@@ -82,3 +83,31 @@ def test_load_image_labels_maps_missing_label_file_to_no_accident(tmp_path: Path
 def test_calculate_binary_metrics_rejects_mismatched_inputs() -> None:
     with pytest.raises(ValueError, match="non-empty and have equal length"):
         calculate_binary_metrics(actual=[True], predicted=[])
+
+
+def test_calculate_roc_curve_computes_auc_and_includes_endpoints() -> None:
+    points, auc = calculate_roc_curve(
+        actual=[True, False, True, False],
+        scores=[0.9, 0.8, 0.7, 0.1],
+    )
+
+    assert auc == pytest.approx(0.75)
+    assert points[0][:2] == (0.0, 0.0)
+    assert points[-1][:2] == (1.0, 1.0)
+
+
+def test_calculate_roc_curve_groups_tied_scores() -> None:
+    points, auc = calculate_roc_curve(
+        actual=[True, False],
+        scores=[0.5, 0.5],
+    )
+
+    assert points == [(0.0, 0.0, float("inf")), (1.0, 1.0, 0.5)]
+    assert auc == pytest.approx(0.5)
+
+
+def test_calculate_roc_curve_requires_both_classes_and_valid_scores() -> None:
+    with pytest.raises(ValueError, match="both positive and negative"):
+        calculate_roc_curve(actual=[True, True], scores=[0.9, 0.8])
+    with pytest.raises(ValueError, match=r"scores must be finite values in \[0, 1\]"):
+        calculate_roc_curve(actual=[True, False], scores=[1.1, 0.2])
