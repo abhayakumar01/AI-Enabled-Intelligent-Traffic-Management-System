@@ -1,0 +1,14 @@
+[
+  {
+    "frame": 32,
+    "timestamp": 1.0666666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Kia_Sonet_Crashes_with_Maruti_Suzuk_1794891707\\confirmed_accident_32_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 44,
+    "timestamp": 1.4666666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Kia_Sonet_Crashes_with_Maruti_Suzuk_1794891707\\confirmed_accident_44_detector.jpg",
+    "track_id": -1
+  }
+]

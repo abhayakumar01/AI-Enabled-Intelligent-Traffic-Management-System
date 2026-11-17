@@ -1,0 +1,26 @@
+[
+  {
+    "frame": 424,
+    "timestamp": 14.133333333333333,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Cctv_live_accident____cctv_accident_1794894352\\confirmed_accident_424_26.jpg",
+    "track_id": 26
+  },
+  {
+    "frame": 551,
+    "timestamp": 18.366666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Cctv_live_accident____cctv_accident_1794894352\\confirmed_accident_551_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 641,
+    "timestamp": 21.366666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Cctv_live_accident____cctv_accident_1794894352\\confirmed_accident_641_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 668,
+    "timestamp": 22.266666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Cctv_live_accident____cctv_accident_1794894352\\confirmed_accident_668_detector.jpg",
+    "track_id": -1
+  }
+]
