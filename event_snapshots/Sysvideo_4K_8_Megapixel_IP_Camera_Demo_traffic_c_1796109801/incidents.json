@@ -1,0 +1,200 @@
+[
+  {
+    "frame": 59,
+    "timestamp": 2.36,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_59_7.jpg",
+    "track_id": 7
+  },
+  {
+    "frame": 97,
+    "timestamp": 3.88,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_97_8.jpg",
+    "track_id": 8
+  },
+  {
+    "frame": 125,
+    "timestamp": 5.0,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_125_9.jpg",
+    "track_id": 9
+  },
+  {
+    "frame": 191,
+    "timestamp": 7.64,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_191_10.jpg",
+    "track_id": 10
+  },
+  {
+    "frame": 202,
+    "timestamp": 8.08,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_202_11.jpg",
+    "track_id": 11
+  },
+  {
+    "frame": 228,
+    "timestamp": 9.12,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_228_12.jpg",
+    "track_id": 12
+  },
+  {
+    "frame": 312,
+    "timestamp": 12.48,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_312_13.jpg",
+    "track_id": 13
+  },
+  {
+    "frame": 362,
+    "timestamp": 14.48,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_362_15.jpg",
+    "track_id": 15
+  },
+  {
+    "frame": 392,
+    "timestamp": 15.68,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_392_16.jpg",
+    "track_id": 16
+  },
+  {
+    "frame": 402,
+    "timestamp": 16.08,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_402_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 423,
+    "timestamp": 16.92,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_423_17.jpg",
+    "track_id": 17
+  },
+  {
+    "frame": 486,
+    "timestamp": 19.44,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_486_19.jpg",
+    "track_id": 19
+  },
+  {
+    "frame": 498,
+    "timestamp": 19.92,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_498_20.jpg",
+    "track_id": 20
+  },
+  {
+    "frame": 538,
+    "timestamp": 21.52,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_538_22.jpg",
+    "track_id": 22
+  },
+  {
+    "frame": 547,
+    "timestamp": 21.88,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_547_21.jpg",
+    "track_id": 21
+  },
+  {
+    "frame": 564,
+    "timestamp": 22.56,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_564_23.jpg",
+    "track_id": 23
+  },
+  {
+    "frame": 584,
+    "timestamp": 23.36,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_584_24.jpg",
+    "track_id": 24
+  },
+  {
+    "frame": 613,
+    "timestamp": 24.52,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_613_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 668,
+    "timestamp": 26.72,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_668_25.jpg",
+    "track_id": 25
+  },
+  {
+    "frame": 685,
+    "timestamp": 27.4,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_685_26.jpg",
+    "track_id": 26
+  },
+  {
+    "frame": 697,
+    "timestamp": 27.88,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_697_27.jpg",
+    "track_id": 27
+  },
+  {
+    "frame": 731,
+    "timestamp": 29.24,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_731_28.jpg",
+    "track_id": 28
+  },
+  {
+    "frame": 790,
+    "timestamp": 31.6,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_790_30.jpg",
+    "track_id": 30
+  },
+  {
+    "frame": 795,
+    "timestamp": 31.8,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_795_31.jpg",
+    "track_id": 31
+  },
+  {
+    "frame": 825,
+    "timestamp": 33.0,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_825_32.jpg",
+    "track_id": 32
+  },
+  {
+    "frame": 875,
+    "timestamp": 35.0,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_875_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 895,
+    "timestamp": 35.8,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_895_34.jpg",
+    "track_id": 34
+  },
+  {
+    "frame": 933,
+    "timestamp": 37.32,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_933_36.jpg",
+    "track_id": 36
+  },
+  {
+    "frame": 984,
+    "timestamp": 39.36,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_984_40.jpg",
+    "track_id": 40
+  },
+  {
+    "frame": 1037,
+    "timestamp": 41.48,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_1037_43.jpg",
+    "track_id": 43
+  },
+  {
+    "frame": 1086,
+    "timestamp": 43.44,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_1086_46.jpg",
+    "track_id": 46
+  },
+  {
+    "frame": 1117,
+    "timestamp": 44.68,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_1117_48.jpg",
+    "track_id": 48
+  },
+  {
+    "frame": 1130,
+    "timestamp": 45.2,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Sysvideo_4K_8_Megapixel_IP_Camera_Demo_traffic_c_1796109801\\confirmed_accident_1130_detector.jpg",
+    "track_id": -1
+  }
+]

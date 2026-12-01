@@ -1,0 +1,14 @@
+[
+  {
+    "frame": 8,
+    "timestamp": 0.26666666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Motorcycle_Crashes_into_Car_in_Busy_Street_1796110871\\confirmed_accident_8_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 77,
+    "timestamp": 2.566666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Motorcycle_Crashes_into_Car_in_Busy_Street_1796110871\\confirmed_accident_77_detector.jpg",
+    "track_id": -1
+  }
+]

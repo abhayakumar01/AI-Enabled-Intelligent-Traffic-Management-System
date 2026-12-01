@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from video_processor import process_video, save_snapshot
+from video_processor import draw_accident_boxes, process_video, save_snapshot
 
 
 class _FakeTensor:
@@ -14,6 +14,9 @@ class _FakeTensor:
         return self
 
     def int(self):
+        return self
+
+    def float(self):
         return self
 
     def tolist(self):
@@ -42,6 +45,22 @@ def test_save_snapshot_creates_missing_parent_directory(tmp_path: Path) -> None:
     assert save_snapshot(image, image_path) is True
     assert image_path.exists()
     assert image_path.stat().st_size > 0
+
+
+def test_draw_accident_boxes_draws_red_accident_box() -> None:
+    class AccidentBoxes:
+        cls = _FakeTensor([0])
+        xyxy = _FakeTensor([[5, 6, 25, 26]])
+        conf = _FakeTensor([0.91])
+
+    class AccidentResult:
+        boxes = AccidentBoxes()
+
+    frame = np.zeros((32, 32, 3), dtype=np.uint8)
+
+    assert draw_accident_boxes(frame, AccidentResult(), {0: "accident"}) is True
+    assert frame[10, 5, 2] > 0
+    assert frame[10, 5, 0] == 0
 
 
 def test_process_video_saves_snapshot_for_detected_accident_without_tracking_ids(tmp_path: Path) -> None:
@@ -74,6 +93,9 @@ def test_process_video_saves_snapshot_for_detected_accident_without_tracking_ids
         names = {0: "accident"}
 
         def track(self, *args, **kwargs):
+            return [_FakeResult()]
+
+        def predict(self, *args, **kwargs):
             return [_FakeResult()]
 
     with patch("video_processor.cv2.VideoCapture", return_value=FakeCapture()):
@@ -112,8 +134,11 @@ def test_process_video_uses_vehicle_model_for_vehicle_counts(tmp_path: Path) -> 
 
     class FakeVehicleModel:
         names = {1: "car", 2: "motorcycle", 5: "bus", 7: "bicycle"}
+        tracking_options = None
 
         def track(self, *args, **kwargs):
+            self.tracking_options = kwargs
+
             class VehicleBoxes:
                 cls = _FakeTensor([1, 2])
                 id = _FakeTensor([10, 11])
@@ -129,19 +154,26 @@ def test_process_video_uses_vehicle_model_for_vehicle_counts(tmp_path: Path) -> 
 
     class FakeAccidentModel:
         names = {0: "accident"}
+        was_predicted = False
 
         def track(self, *args, **kwargs):
+            raise AssertionError("Accident detections should not be tracked.")
+
+        def predict(self, *args, **kwargs):
+            self.was_predicted = True
             return [_FakeResult()]
 
+    vehicle_model = FakeVehicleModel()
+    accident_model = FakeAccidentModel()
     with patch("video_processor.cv2.VideoCapture", return_value=FakeCapture()):
         updates = list(
             process_video(
                 "dummy.mp4",
-                FakeAccidentModel(),
+                accident_model,
                 tmp_path / "vehicle_runs",
                 confirmation_frames=15,
                 alert_frames=5,
-                vehicle_model=FakeVehicleModel(),
+                vehicle_model=vehicle_model,
             )
         )
 
@@ -149,3 +181,5 @@ def test_process_video_uses_vehicle_model_for_vehicle_counts(tmp_path: Path) -> 
     assert first["vehicles"] == 2
     assert first["counts"]["car"] == 1
     assert first["counts"]["motorcycle"] == 1
+    assert vehicle_model.tracking_options["tracker"] == "bytetrack.yaml"
+    assert accident_model.was_predicted

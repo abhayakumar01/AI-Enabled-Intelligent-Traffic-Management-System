@@ -1,0 +1,128 @@
+[
+  {
+    "frame": 8,
+    "timestamp": 0.26666666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_8_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 17,
+    "timestamp": 0.5666666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_17_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 32,
+    "timestamp": 1.0666666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_32_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 41,
+    "timestamp": 1.3666666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_41_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 53,
+    "timestamp": 1.7666666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_53_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 83,
+    "timestamp": 2.7666666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_83_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 125,
+    "timestamp": 4.166666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_125_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 158,
+    "timestamp": 5.266666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_158_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 173,
+    "timestamp": 5.766666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_173_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 182,
+    "timestamp": 6.066666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_182_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 197,
+    "timestamp": 6.566666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_197_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 209,
+    "timestamp": 6.966666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_209_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 221,
+    "timestamp": 7.366666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_221_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 230,
+    "timestamp": 7.666666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_230_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 245,
+    "timestamp": 8.166666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_245_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 299,
+    "timestamp": 9.966666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_299_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 377,
+    "timestamp": 12.566666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_377_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 443,
+    "timestamp": 14.766666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_443_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 485,
+    "timestamp": 16.166666666666668,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_485_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 527,
+    "timestamp": 17.566666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_527_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 554,
+    "timestamp": 18.466666666666665,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Kawasaki-Ninja-zx10r-SnapYT_App_1796030429\\confirmed_accident_554_detector.jpg",
+    "track_id": -1
+  }
+]

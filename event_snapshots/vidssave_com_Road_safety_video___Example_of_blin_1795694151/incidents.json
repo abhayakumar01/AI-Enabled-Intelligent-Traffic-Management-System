@@ -1,0 +1,14 @@
+[
+  {
+    "frame": 23,
+    "timestamp": 0.7666666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Road_safety_video___Example_of_blin_1795694151\\confirmed_accident_23_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 182,
+    "timestamp": 6.066666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com_Road_safety_video___Example_of_blin_1795694151\\confirmed_accident_182_detector.jpg",
+    "track_id": -1
+  }
+]

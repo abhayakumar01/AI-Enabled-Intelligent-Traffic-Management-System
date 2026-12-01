@@ -1,0 +1,44 @@
+[
+  {
+    "frame": 8,
+    "timestamp": 0.26666666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Motorcycle_Crashes_into_Car_in_Busy_Street_1796110910\\confirmed_accident_8_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 77,
+    "timestamp": 2.566666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Motorcycle_Crashes_into_Car_in_Busy_Street_1796110910\\confirmed_accident_77_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 137,
+    "timestamp": 4.566666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Motorcycle_Crashes_into_Car_in_Busy_Street_1796110910\\confirmed_accident_137_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 164,
+    "timestamp": 5.466666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Motorcycle_Crashes_into_Car_in_Busy_Street_1796110910\\confirmed_accident_164_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 188,
+    "timestamp": 6.266666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Motorcycle_Crashes_into_Car_in_Busy_Street_1796110910\\confirmed_accident_188_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 458,
+    "timestamp": 15.266666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Motorcycle_Crashes_into_Car_in_Busy_Street_1796110910\\confirmed_accident_458_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 470,
+    "timestamp": 15.666666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Motorcycle_Crashes_into_Car_in_Busy_Street_1796110910\\confirmed_accident_470_detector.jpg",
+    "track_id": -1
+  }
+]

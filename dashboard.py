@@ -213,7 +213,7 @@ if start and video is not None:
         saved = 0
         for update in updates:
             last_update = update
-            frame_view.image(update["frame"], channels="RGB", use_container_width=True)
+            frame_view.image(update["frame"], channels="RGB", width="stretch")
             total = update["total_frames"]
             progress.progress(min(update["frame_number"] / total, 1.0) if total else 0, text=f"Processing frame {update['frame_number']} of {total or '?'}")
             if update["confirmed_accident"]:
@@ -237,7 +237,7 @@ if start and video is not None:
                     st.error(f"Confirmed accident at {incident.timestamp:.1f}s")
                     try:
                         snapshot_bytes = Path(incident.image_path).read_bytes()
-                        st.image(snapshot_bytes, caption=incident.image_path, use_container_width=True)
+                        st.image(snapshot_bytes, caption=incident.image_path, width="stretch")
                     except (OSError, ValueError) as error:
                         st.warning(f"Incident snapshot could not be displayed: {error}")
                     try:

@@ -1,0 +1,50 @@
+[
+  {
+    "frame": 8,
+    "timestamp": 0.26666666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\cycle_race_viral_viralshorts_shorts_cycling_moti_1796101505\\confirmed_accident_8_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 35,
+    "timestamp": 1.1666666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\cycle_race_viral_viralshorts_shorts_cycling_moti_1796101505\\confirmed_accident_35_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 77,
+    "timestamp": 2.566666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\cycle_race_viral_viralshorts_shorts_cycling_moti_1796101505\\confirmed_accident_77_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 98,
+    "timestamp": 3.2666666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\cycle_race_viral_viralshorts_shorts_cycling_moti_1796101505\\confirmed_accident_98_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 107,
+    "timestamp": 3.566666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\cycle_race_viral_viralshorts_shorts_cycling_moti_1796101505\\confirmed_accident_107_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 227,
+    "timestamp": 7.566666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\cycle_race_viral_viralshorts_shorts_cycling_moti_1796101505\\confirmed_accident_227_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 259,
+    "timestamp": 8.633333333333333,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\cycle_race_viral_viralshorts_shorts_cycling_moti_1796101505\\confirmed_accident_259_1.jpg",
+    "track_id": 1
+  },
+  {
+    "frame": 305,
+    "timestamp": 10.166666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\cycle_race_viral_viralshorts_shorts_cycling_moti_1796101505\\confirmed_accident_305_detector.jpg",
+    "track_id": -1
+  }
+]

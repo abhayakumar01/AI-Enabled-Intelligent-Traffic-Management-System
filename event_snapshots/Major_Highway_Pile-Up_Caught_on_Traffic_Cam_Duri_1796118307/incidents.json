@@ -1,0 +1,110 @@
+[
+  {
+    "frame": 20,
+    "timestamp": 0.6666666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_20_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 104,
+    "timestamp": 3.466666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_104_158.jpg",
+    "track_id": 158
+  },
+  {
+    "frame": 137,
+    "timestamp": 4.566666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_137_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 139,
+    "timestamp": 4.633333333333334,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_139_225.jpg",
+    "track_id": 225
+  },
+  {
+    "frame": 209,
+    "timestamp": 6.966666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_209_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 224,
+    "timestamp": 7.466666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_224_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 229,
+    "timestamp": 7.633333333333334,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_229_282.jpg",
+    "track_id": 282
+  },
+  {
+    "frame": 263,
+    "timestamp": 8.766666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_263_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 290,
+    "timestamp": 9.666666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_290_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 293,
+    "timestamp": 9.766666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_293_346.jpg",
+    "track_id": 346
+  },
+  {
+    "frame": 322,
+    "timestamp": 10.733333333333333,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_322_387.jpg",
+    "track_id": 387
+  },
+  {
+    "frame": 348,
+    "timestamp": 11.6,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_348_402.jpg",
+    "track_id": 402
+  },
+  {
+    "frame": 386,
+    "timestamp": 12.866666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_386_439.jpg",
+    "track_id": 439
+  },
+  {
+    "frame": 409,
+    "timestamp": 13.633333333333333,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_409_470.jpg",
+    "track_id": 470
+  },
+  {
+    "frame": 413,
+    "timestamp": 13.766666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_413_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 432,
+    "timestamp": 14.4,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_432_481.jpg",
+    "track_id": 481
+  },
+  {
+    "frame": 447,
+    "timestamp": 14.9,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_447_497.jpg",
+    "track_id": 497
+  },
+  {
+    "frame": 454,
+    "timestamp": 15.133333333333333,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Major_Highway_Pile-Up_Caught_on_Traffic_Cam_Duri_1796118307\\confirmed_accident_454_499.jpg",
+    "track_id": 499
+  }
+]

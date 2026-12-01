@@ -1,0 +1,32 @@
+[
+  {
+    "frame": 43,
+    "timestamp": 1.4333333333333333,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Realistic_Highway_Car_Crashes_221_1796117594\\confirmed_accident_43_2.jpg",
+    "track_id": 2
+  },
+  {
+    "frame": 86,
+    "timestamp": 2.8666666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Realistic_Highway_Car_Crashes_221_1796117594\\confirmed_accident_86_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 131,
+    "timestamp": 4.366666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Realistic_Highway_Car_Crashes_221_1796117594\\confirmed_accident_131_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 143,
+    "timestamp": 4.766666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Realistic_Highway_Car_Crashes_221_1796117594\\confirmed_accident_143_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 186,
+    "timestamp": 6.2,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\Realistic_Highway_Car_Crashes_221_1796117594\\confirmed_accident_186_74.jpg",
+    "track_id": 74
+  }
+]

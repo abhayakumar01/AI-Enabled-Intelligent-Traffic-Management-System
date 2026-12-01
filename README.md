@@ -1,310 +1,344 @@
 # AI-Enabled Intelligent Traffic Management System
 
-This project is the finalized version of the accident-aware traffic monitoring dashboard. It combines vehicle detection, accident confidence evaluation, multi-frame validation, and snapshot saving for confirmed incidents.
+This project provides a Streamlit dashboard for analyzing uploaded traffic videos. It detects and tracks vehicles, looks for possible accidents, waits for repeated evidence, creates confirmed-accident snapshots, and optionally sends Brevo email alerts.
 
-## What is active in this project
+## Current Working Components
 
-The working pipeline is:
+The active runtime files are:
 
-- Streamlit dashboard in `dashboard.py`
-- Video processing and detection logic in `video_processor.py`
-- Accident model training in `train_accident_model.py`
-- YOLO dataset config in `accident_dataset.yaml`
-- Brevo alert integration in `brevo_alerts.py`
+- `dashboard.py` - Streamlit upload interface, model loading, controls, metrics, snapshots, and Brevo alerts
+- `video_processor.py` - frame processing, vehicle tracking, accident checks, alerts, confirmation, and incident snapshots
+- `accident_best.pt` - custom accident object-detection checkpoint
+- `yolov8s.pt` - vehicle detection and general fallback model
+- `runs/classify/runs/classify/accident_cls/weights/best.pt` - accident frame classifier
+- `accident_dataset.yaml` - YOLO accident-detection dataset configuration
+- `train_accident_model.py` - custom accident-detector training
+- `evaluate_accident_model.py` - accident-detector and image-level evaluation
+- `brevo_alerts.py` - Brevo HTTP email integration
 
-The dashboard uses the trained custom accident model when available, then falls back to the general YOLO weights if required.
+The project-flow diagrams are available in [docs/project-flow.md](docs/project-flow.md).
 
-## Project flow diagram
+## Runtime Models
 
-See [Project Flow](docs/project-flow.md) for diagrams of the uploaded-video
-monitoring workflow and the dataset/training/evaluation workflow.
+The dashboard loads models in this order:
 
----
+### Accident detector
 
-## Final project structure
+The preferred model is `accident_best.pt`. If it is absent, the dashboard checks existing run directories and finally falls back to `yolov8s.pt`.
 
-```text
-AI-Enabled-Intelligent-Traffic-Management-System/
-├── README.md
-├── requirements.txt
-├── dashboard.py
-├── video_processor.py
-├── train_accident_model.py
-├── prepare_yolo_accident_dataset.py
-├── brevo_alerts.py
-├── accident_dataset.yaml
-├── accident_best.pt
-├── yolov8n.pt
-├── yolov8s.pt
-├── yolov8s-cls.pt
-├── traffic.mp4.mp4
-├── datasets/
-│   └── accident/
-├── runs/
-├── event_snapshots/
-├── tests/
-│   ├── test_video_processor_snapshot.py
-│   └── test_train_accident_model.py
-├── .venv/
-└── .git/
-```
+The detector:
 
-The unused prototype scripts and temporary artifacts were removed to keep the project focused on the active runtime flow.
+- Scans each frame for vehicle and accident objects
+- Filters the result to detections labeled `accident`
+- Draws the accepted accident regions with red boxes
+- Removes strongly overlapping duplicate accident boxes
 
----
+### Vehicle detector
+
+The dashboard prefers `yolov8s.pt`. It falls back to `yolov8n.pt` if the YOLOv8s weights are missing.
+
+The tracker uses ByteTrack to count and track bicycles, cars, motorcycles, buses, and trucks in fixed-camera footage. It also measures the position of each tracked vehicle between frames. Accident detections use prediction only because their track IDs are not needed.
+
+### Accident classifier
+
+The dashboard automatically uses the classifier if `accident_cls/weights/best.pt` or another supported classifier path exists. It is run:
+
+- Every third frame
+- Immediately when the accident detector finds accident evidence
+
+The classifier reads the complete frame at `224 x 224` and uses the probability assigned to the class containing `accident`.
+
+If no classifier is available, the dashboard can continue using the accident detector and vehicle-motion evidence.
+
+## How Uploaded-Video Processing Works
+
+1. The user uploads an MP4, AVI, MOV, or MKV file.
+2. The dashboard saves the upload to a temporary file.
+3. A new run folder is created under `event_snapshots/`.
+4. Each frame is:
+   - Resized for YOLO processing
+   - Analyzed by the vehicle detector
+   - Analyzed by the accident detector
+   - Optionally analyzed by the accident classifier
+   - Compared with previous vehicle positions
+5. The dashboard shows vehicle counts, FPS, latency, alert status, and the annotated frame.
+6. Confirmed incidents are saved as JPG snapshots.
+7. An incident email is sent through Brevo when valid email settings are supplied.
+8. `incidents.json` is written in the run folder at the end of processing.
+
+## Alert and Confirmation Logic
+
+### Dashboard settings
+
+The dashboard provides these controls:
+
+| Setting | Default | Purpose |
+|---|---:|---|
+| Detection confidence | `0.15` | Minimum object-detection sensitivity |
+| Accident alert delay | `10` frames | Frames required for the stopped-vehicle alert |
+| Accident confirmation delay | `25` frames | Frames required for tracked-vehicle confirmation |
+
+The accident-detector confidence is always limited to `0.08`-`0.25`, even if the dashboard slider is set higher.
+
+### Vehicle movement
+
+The vehicle center is compared with its position in the previous frame:
+
+- Movement over 8 pixels is treated as moving.
+- Movement of 8 pixels or less is treated as almost stopped.
+- A vehicle only starts counting stopped frames after it has moved at least 10 previous frames.
+
+### Accident evidence
+
+The system creates accident evidence when at least one of these is true:
+
+- The accident detector finds one or more valid `accident` boxes.
+- The accident classifier gives the accident class at least 80% probability.
+
+The evidence counter increases for an accident frame and resets to zero when evidence disappears.
+
+If the latest classifier probability is lower than 80%, it also cancels the current accident-evidence streak.
+
+### Strong accident condition
+
+A strong accident currently requires:
+
+- Accident-classifier probability of at least 90%
+- At least 3 low-movement vehicle-center measurements
+
+A non-strong detector/classifier evidence streak can also lead to snapshot preparation after its configured duration.
+
+### Alert and confirmation
+
+The dashboard shows an alert when:
+
+- A tracked vehicle reaches the alert delay, or
+- Strong accident evidence is held for the required accident streak.
+
+Confirmation can occur when:
+
+- A tracked vehicle reaches the confirmation delay
+- Strong accident evidence reaches the strong-confirmation threshold
+- Detector/classifier evidence reaches the detector snapshot threshold
+
+Every confirmed incident snapshot is stored under `event_snapshots/<video-name>_<timestamp>/`.
 
 ## Requirements
 
-- Python 3.10+
-- pip
-- Git
-- YOLOv8 dependencies from `requirements.txt`
-- Optional: GPU for faster inference
-
----
+- Windows, macOS, or Linux
+- Python 3.10 or newer
+- `pip`
+- YOLOv8/Ultralytics dependencies
+- Optional CUDA GPU for faster processing
 
 ## Setup
 
-### 1. Create and activate a virtual environment
-
-Windows:
+### Windows
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-macOS/Linux:
+### macOS/Linux
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-### 2. Install dependencies
-
-```bash
-pip install --upgrade pip
-pip install -r requirements.txt
-```
-
----
-
-## Run the dashboard
+## Run the Dashboard
 
 From the project root:
 
 ```bash
-python -m streamlit run dashboard.py --server.address 0.0.0.0 --server.port 8501
+python -m streamlit run dashboard.py
 ```
 
-You can open the app at:
+Open:
 
 ```text
 http://localhost:8501
 ```
 
-If port 8501 is occupied, start the app on another free port, for example:
+To choose another address or port:
 
 ```bash
 python -m streamlit run dashboard.py --server.address 0.0.0.0 --server.port 8507
 ```
 
----
+## Upload and Test a Video
 
-## Dashboard tuning parameters
+1. Start the dashboard.
+2. Upload a supported video.
+3. Keep the detection confidence at `0.15` for an initial test.
+4. Keep the alert delay at `10` and confirmation delay at `25`.
+5. Click **Start video processing**.
+6. Watch the vehicle counts and annotated frame.
+7. Look for:
+   - `ACCIDENT ALERT - waiting for confirmation`
+   - `CONFIRMED ACCIDENT - SNAPSHOT SAVED`
+8. Open the generated folder under `event_snapshots/` after processing.
 
-These values should be adjusted directly in the dashboard before starting the video processing:
-
-### 1. Detection confidence
-
-Controls the detection threshold for the object detector.
-
-Recommended starting value:
-
-```text
-0.15
-```
-
-Higher values reduce false alarms but may miss weak detections. Lower values increase sensitivity and can cause false positives.
-
-### 2. Accident alert delay (frames)
-
-This is the early warning threshold before a full accident confirmation.
-
-Recommended starting value:
+An example video can be used from:
 
 ```text
-10
+traffic.mp4.mp4
 ```
 
-### 3. Accident confirmation delay (frames)
+## Brevo Email Alerts
 
-This is the threshold required before the system saves a confirmed snapshot.
+Email fields are available directly in the dashboard. You can also set environment variables before launch.
 
-Recommended starting value:
+### Windows PowerShell
 
-```text
-25 to 30
+```powershell
+$env:BREVO_API_KEY = "your-brevo-api-key"
+$env:BREVO_SENDER_EMAIL = "verified-sender@example.com"
+$env:BREVO_RECIPIENT_EMAIL = "recipient@example.com"
+python -m streamlit run dashboard.py
 ```
 
-It must remain greater than the alert delay. In the current logic, the system is designed to trigger only when the accident score is high and the vehicle movement stays low over several frames, which reduces false positives.
+### macOS/Linux
 
----
-
-## Trained model behavior
-
-The dashboard prefers the custom accident model first:
-
-```text
-accident_best.pt
+```bash
+export BREVO_API_KEY="your-brevo-api-key"
+export BREVO_SENDER_EMAIL="verified-sender@example.com"
+export BREVO_RECIPIENT_EMAIL="recipient@example.com"
+python -m streamlit run dashboard.py
 ```
 
-If that model is missing, it falls back to YOLO base weights.
+The sender address must be verified in Brevo. Use a Brevo API key, not an SMTP password. The dashboard also contains a **Test Brevo connection** button.
 
-The custom accident model is trained using:
+## Training the Accident Detector
+
+The YOLO dataset is already configured in `accident_dataset.yaml` and is present under `datasets/accident/`.
+
+Train a new detector:
 
 ```bash
 python train_accident_model.py --epochs 100 --imgsz 960 --batch 8
 ```
 
-If your dataset is elsewhere:
-
-```bash
-python train_accident_model.py --dataset-root "C:\path\to\datasets\accident" --epochs 100 --imgsz 960 --batch 8
-```
-
-The dataset must contain:
+Optional arguments include:
 
 ```text
-datasets/accident/
-├── images/
-│   ├── train/
-│   └── val/
-├── labels/
-│   ├── train/
-│   └── val/
-└── accident_dataset.yaml
+--model
+--epochs
+--imgsz
+--batch
+--device
+--dataset-root
+--data
 ```
 
-## Model performance report
+The training script creates YOLO runs under `runs/accident/` and copies the new best checkpoint to `accident_best.pt`.
 
-Evaluate the current custom model on the validation split and generate a Markdown
-report, a binary image-level confusion matrix CSV, and Ultralytics detection
-plots:
+## Dataset and Class Names
 
-```powershell
+The accident-detection dataset uses these classes:
+
+```text
+0: truck
+1: accident
+2: van
+3: car
+4: bike
+5: bus
+```
+
+The YOLO labels use normalized bounding-box values:
+
+```text
+class_id center_x center_y width height
+```
+
+## Model Evaluation
+
+Run the accident-model evaluation:
+
+```bash
 python evaluate_accident_model.py
 ```
 
-The report is written to
-`reports/accident_model_evaluation/model_performance_report.md`. It includes
-detection precision, recall, F1, mAP@0.50, mAP@0.50:0.95, per-class results,
-and image-level accident/no-accident accuracy, precision, recall, specificity,
-and confusion counts. Image-level metrics use a 0.25 confidence threshold by
-default; detection validation uses the configured `val` split. Override the
-checkpoint, dataset, image size, or prediction threshold with `--model`,
-`--data`, `--imgsz`, or `--conf`.
-
-The report labels its image-level accuracy separately because a single
-true-negative count is not defined for object detection. It also records that
-validation results are not a substitute for an independent held-out test set.
-It additionally reports an image-level ROC curve and AUC, using each image's
-highest accident-box confidence as its score. The curve and its underlying
-threshold data are saved as `image_level_roc_curve.png` and
-`image_level_roc_curve.csv` in the evaluation output directory. This is a
-presence/absence ranking analysis; the separate Ultralytics detection metrics
-and confusion matrix evaluate box-level detections.
-
----
-
-## Snapshot and incident saving
-
-Confirmed incidents are saved inside:
+This produces a performance report and plots under:
 
 ```text
-event_snapshots/
+reports/accident_model_evaluation/
 ```
 
-Each incident snapshot is stored as a JPG file with the frame number and event information in the name.
+The report includes:
 
-### Confusion matrix and validation report
+- YOLO precision, recall, F1, mAP@0.50, and mAP@0.50:0.95
+- Per-class detection results
+- Image-level accident/no-accident metrics
+- Binary confusion counts
+- An image-level ROC curve and AUC
 
-A reusable evaluator is included in the repository as:
-
-```text
-evaluate_model.py
-```
-
-Run it from the project root when you have the labeled dataset folders available:
+The separate general YOLO evaluator can be run with:
 
 ```bash
 python evaluate_model.py --model accident_best.pt --data accident_dataset.yaml --name accident_eval --project runs/evaluation
 ```
 
-This will generate a YOLO validation run, save the confusion matrix artifacts, and write a JSON summary report. The stored repository currently lacks the required `datasets/accident/images/train`, `images/val`, `labels/train`, and `labels/val` folders, so a real confusion matrix cannot be produced from this workspace until the dataset is restored or populated.
+## Tests
 
----
-
-## Brevo alerts
-
-If you want accident notifications by email, set the required environment variables before running the dashboard.
-
-Windows PowerShell:
-
-```powershell
-$env:BREVO_API_KEY = "your-api-key"
-$env:BREVO_SENDER_EMAIL = "verified-sender@example.com"
-$env:BREVO_RECIPIENT_EMAIL = "recipient@example.com"
-python -m streamlit run dashboard.py --server.address 0.0.0.0 --server.port 8501
-```
-
-Linux/macOS:
-
-```bash
-export BREVO_API_KEY="your-api-key"
-export BREVO_SENDER_EMAIL="verified-sender@example.com"
-export BREVO_RECIPIENT_EMAIL="recipient@example.com"
-python -m streamlit run dashboard.py --server.address 0.0.0.0 --server.port 8501
-```
-
----
-
-## Validation
-
-The project includes regression tests for the main runtime behavior and
-performance-report calculations:
+Run the main regression tests:
 
 ```bash
 pytest -q tests/test_video_processor_snapshot.py tests/test_train_accident_model.py tests/test_evaluate_accident_model.py
 ```
 
-This ensures the snapshot generation and model-selection logic still work after cleanup.
-
----
-
 ## Troubleshooting
 
-### Streamlit launch fails
+### Port 8501 is occupied
 
-- Activate the virtual environment.
-- Reinstall dependencies.
-- Try another free port.
+Start the dashboard on another port:
 
-### No snapshots are saved
+```bash
+python -m streamlit run dashboard.py --server.address 0.0.0.0 --server.port 8507
+```
 
-- Check that the upload is a valid video file.
-- Confirm the detection logic triggered a confirmed accident state.
-- Validate the model path is present.
+### No accident is detected
 
-### Too many false accident alerts
+- Confirm `accident_best.pt` exists.
+- Try clear accident footage with visible vehicle damage or collision scenes.
+- Lower the dashboard detection confidence.
+- Lower the frame delays while testing.
+- Verify that the uploaded video is readable.
+- Remember that an isolated detector result is not immediately confirmed.
+
+### Too many false alerts
 
 - Increase detection confidence.
-- Increase the accident confirmation delay.
-- Use the stricter high-confidence + low-motion trigger logic already built into the app.
+- Increase the confirmation delay.
+- Use clear, stable camera footage.
+- Expect better results in conditions similar to the training dataset.
 
----
+### No classifier status
 
-## Status
+This means the dashboard could not find a supported accident-classification checkpoint. The detector and motion logic can still run.
 
-This repo is now in a clean, working configuration focused on the live accident-detection dashboard and custom model pipeline. The inactive prototype files, stale outputs, and duplicate scripts have been removed.
+### No snapshot is saved
+
+This can happen when the detector/classifier evidence does not pass the current streak or confirmation thresholds, or when no tracked vehicle reaches confirmation.
+
+### Email is not sent
+
+- Use a valid Brevo API key.
+- Use a Brevo-verified sender address.
+- Add at least one recipient.
+- Select **Test Brevo connection** in the dashboard.
+
+## Current Limitations
+
+- Accident detection depends heavily on the quality and variety of training data.
+- The classifier probability is updated only every third frame unless detector evidence triggers an immediate check.
+- Vehicle speed is approximated from pixel movement and is not calibrated in real-world units.
+- Stopped traffic at signals or congestion can create false movement-based evidence.
+- Camera angle, weather, lighting, resolution, and video quality affect prediction accuracy.
+- The system is designed as a prototype decision-support dashboard, not a replacement for emergency or traffic-control personnel.

@@ -1,0 +1,38 @@
+[
+  {
+    "frame": 8,
+    "timestamp": 0.26666666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com__A_tanker_s_tire_burst_and_it_overt_1795693890\\confirmed_accident_8_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 158,
+    "timestamp": 5.266666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com__A_tanker_s_tire_burst_and_it_overt_1795693890\\confirmed_accident_158_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 248,
+    "timestamp": 8.266666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com__A_tanker_s_tire_burst_and_it_overt_1795693890\\confirmed_accident_248_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 272,
+    "timestamp": 9.066666666666666,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com__A_tanker_s_tire_burst_and_it_overt_1795693890\\confirmed_accident_272_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 293,
+    "timestamp": 9.766666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com__A_tanker_s_tire_burst_and_it_overt_1795693890\\confirmed_accident_293_5.jpg",
+    "track_id": 5
+  },
+  {
+    "frame": 293,
+    "timestamp": 9.766666666666667,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\vidssave_com__A_tanker_s_tire_burst_and_it_overt_1795693890\\confirmed_accident_293_detector.jpg",
+    "track_id": -1
+  }
+]

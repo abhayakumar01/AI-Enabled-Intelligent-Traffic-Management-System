@@ -9,7 +9,7 @@ from typing import Iterator
 import cv2
 from ultralytics import YOLO
 
-VEHICLE_LABELS = ("bicycle", "car", "motorcycle", "bus", "truck", "bike", "van")
+VEHICLE_LABELS = ("bicycle", "car", "motorcycle", "bus", "truck")
 
 
 @dataclass
@@ -38,6 +38,89 @@ def create_incident_snapshot(output_dir: Path, annotated, frame_number: int, tim
     if save_snapshot(annotated, image_path):
         return Incident(frame_number, timestamp, str(image_path), track_id if track_id is not None else -1)
     return None
+
+
+def draw_accident_boxes(frame, result, model_names) -> bool:
+    """Draw filtered accident detections onto a frame and return whether one was found."""
+    boxes = getattr(result, "boxes", None)
+    if boxes is None or getattr(boxes, "xyxy", None) is None:
+        return False
+
+    class_ids = boxes.cls.int().cpu().tolist()
+    coordinates = boxes.xyxy.int().cpu().tolist()
+    if not coordinates:
+        return False
+    confidence_tensor = getattr(boxes, "conf", None)
+    confidences = (
+        confidence_tensor.float().cpu().tolist()
+        if confidence_tensor is not None
+        else [1.0] * len(coordinates)
+    )
+
+    detections: list[tuple[float, tuple[int, int, int, int]]] = []
+    for class_id, box, confidence in zip(class_ids, coordinates, confidences):
+        label = model_names[int(class_id)]
+        if str(label).strip().lower() != "accident":
+            continue
+        left, top, right, bottom = (int(value) for value in box)
+        height, width = frame.shape[:2]
+        left, right = max(0, min(left, width - 1)), max(0, min(right, width - 1))
+        top, bottom = max(0, min(top, height - 1)), max(0, min(bottom, height - 1))
+        if right > left and bottom > top:
+            detections.append((float(confidence), (left, top, right, bottom)))
+
+    detections.sort(reverse=True)
+    kept: list[tuple[float, tuple[int, int, int, int]]] = []
+    for confidence, box in detections:
+        left, top, right, bottom = box
+        duplicate = False
+        for _, kept_box in kept:
+            kept_left, kept_top, kept_right, kept_bottom = kept_box
+            intersection_left = max(left, kept_left)
+            intersection_top = max(top, kept_top)
+            intersection_right = min(right, kept_right)
+            intersection_bottom = min(bottom, kept_bottom)
+            intersection_width = max(0, intersection_right - intersection_left)
+            intersection_height = max(0, intersection_bottom - intersection_top)
+            intersection = intersection_width * intersection_height
+            area = max(0, right - left) * max(0, bottom - top)
+            kept_area = max(0, kept_right - kept_left) * max(0, kept_bottom - kept_top)
+            union = area + kept_area - intersection
+            if union > 0 and intersection / union > 0.55:
+                duplicate = True
+                break
+        if not duplicate:
+            kept.append((confidence, box))
+        if len(kept) >= 8:
+            break
+
+    height, width = frame.shape[:2]
+    for confidence, (left, top, right, bottom) in kept:
+        cv2.rectangle(frame, (left, top), (right, bottom), (0, 0, 255), 3)
+        label = f"ACCIDENT {confidence:.2f}"
+        (label_width, label_height), baseline = cv2.getTextSize(
+            label, cv2.FONT_HERSHEY_SIMPLEX, 0.55, 2
+        )
+        label_top = max(0, top - label_height - baseline - 6)
+        cv2.rectangle(
+            frame,
+            (left, label_top),
+            (min(width - 1, left + label_width + 8), label_top + label_height + baseline + 6),
+            (0, 0, 255),
+            cv2.FILLED,
+        )
+        cv2.putText(
+            frame,
+            label,
+            (left + 4, label_top + label_height + 2),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.55,
+            (255, 255, 255),
+            2,
+            cv2.LINE_AA,
+        )
+
+    return bool(kept)
 
 
 def process_video(video_path: str | Path, model: YOLO, output_dir: str | Path, confidence: float = 0.2, image_size: int = 640, alert_frames: int = 15, confirmation_frames: int = 45, accident_classifier: YOLO | None = None, classifier_confidence: float = 0.45, vehicle_model: YOLO | None = None, accident_model: YOLO | None = None) -> Iterator[dict]:
@@ -73,7 +156,7 @@ def process_video(video_path: str | Path, model: YOLO, output_dir: str | Path, c
             frame_number += 1
             started = time.perf_counter()
 
-            detection_result = detection_model.track(frame, persist=True, conf=confidence, imgsz=image_size, classes=class_filter, verbose=False)[0]
+            detection_result = detection_model.track(frame, persist=True, conf=confidence, imgsz=image_size, classes=class_filter, tracker="bytetrack.yaml", verbose=False)[0]
             annotated = detection_result.plot()
             counts = {label: 0 for label in VEHICLE_LABELS}
             detection_names = detection_model.names
@@ -83,12 +166,12 @@ def process_video(video_path: str | Path, model: YOLO, output_dir: str | Path, c
                     counts[label] += 1
 
             accident_conf = max(0.08, min(confidence, 0.25))
-            accident_result = accident_detector.track(frame, persist=True, conf=accident_conf, imgsz=image_size, verbose=False)[0]
-            detected_accident = False
-            for class_id in accident_result.boxes.cls.int().cpu().tolist():
-                label = accident_detector.names[int(class_id)]
-                if label == "accident":
-                    detected_accident = True
+            accident_result = accident_detector.predict(frame, conf=accident_conf, imgsz=image_size, verbose=False)[0]
+            detected_accident = draw_accident_boxes(
+                annotated,
+                accident_result,
+                accident_detector.names,
+            )
 
             classifier_accident = False
             accident_probability = last_classifier_probability

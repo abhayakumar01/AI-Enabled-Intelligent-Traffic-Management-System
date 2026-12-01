@@ -1,0 +1,38 @@
+[
+  {
+    "frame": 549,
+    "timestamp": 18.3183,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\INDIA_S_Craziest_Auto_Rickshaw_Crashes_Caught_on_1796103823\\confirmed_accident_549_12.jpg",
+    "track_id": 12
+  },
+  {
+    "frame": 737,
+    "timestamp": 24.591233333333335,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\INDIA_S_Craziest_Auto_Rickshaw_Crashes_Caught_on_1796103823\\confirmed_accident_737_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 1115,
+    "timestamp": 37.203833333333336,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\INDIA_S_Craziest_Auto_Rickshaw_Crashes_Caught_on_1796103823\\confirmed_accident_1115_16.jpg",
+    "track_id": 16
+  },
+  {
+    "frame": 1206,
+    "timestamp": 40.2402,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\INDIA_S_Craziest_Auto_Rickshaw_Crashes_Caught_on_1796103823\\confirmed_accident_1206_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 1289,
+    "timestamp": 43.00963333333333,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\INDIA_S_Craziest_Auto_Rickshaw_Crashes_Caught_on_1796103823\\confirmed_accident_1289_detector.jpg",
+    "track_id": -1
+  },
+  {
+    "frame": 2114,
+    "timestamp": 70.53713333333333,
+    "image_path": "C:\\Users\\abhay\\OneDrive\\Documents\\GitHub\\AI-Enabled-Intelligent-Traffic-Management-System\\event_snapshots\\INDIA_S_Craziest_Auto_Rickshaw_Crashes_Caught_on_1796103823\\confirmed_accident_2114_27.jpg",
+    "track_id": 27
+  }
+]

@@ -1,5 +1,10 @@
 # Accident Detection Model Performance
 
+This report distinguishes the two models used by the system:
+
+- **Accident detector:** YOLO object-detection model, evaluated on accident bounding boxes.
+- **Accident classifier:** YOLO image-classification model, evaluated on complete accident and non-accident frames.
+
 - **Evaluated at (UTC):** 2026-11-05T04:40:42+00:00
 - **Checkpoint:** `C:\Users\abhay\OneDrive\Documents\GitHub\AI-Enabled-Intelligent-Traffic-Management-System\accident_best.pt`
 - **Checkpoint SHA-256:** `b02c5740e2cb7ed9804e2548cd49eb70139a7d2e39e3599a4154a1180885f138`
@@ -7,7 +12,20 @@
 - **Validation images:** `C:\Users\abhay\OneDrive\Documents\GitHub\AI-Enabled-Intelligent-Traffic-Management-System\datasets\accident\images\val` (97 total: 46 accident, 51 no accident)
 - **Split:** `val` only; these results are validation metrics, not a separate held-out test result.
 
-## Object-detection metrics
+## Model summary
+
+| Metric | Accident detector | Accident classifier |
+|---|---:|---:|
+| Precision | 67.56% | 95.74% |
+| Recall / sensitivity | 95.07% | 97.83% |
+| mAP@0.50 | 83.86% | N/A |
+| mAP@0.50:0.95 | 79.38% | N/A |
+| Accuracy | 74.23% image-level | 96.94% |
+| Specificity | 90.20% image-level | 96.15% |
+| F1 | 67.53% image-level | 96.77% |
+| ROC AUC | 0.8495 image-level | 0.9921 |
+
+## Accident detector metrics
 
 These are Ultralytics detection metrics. Precision and recall use the validator's F1-optimal confidence operating point. AP summarizes precision-recall over confidence thresholds; mAP@0.50:0.95 also averages over IoU thresholds.
 
@@ -18,6 +36,18 @@ These are Ultralytics detection metrics. Precision and recall use the validator'
 | F1 (from reported precision and recall) | 0.7899 (79.0%) |
 | mAP@0.50 | 0.8386 (83.9%) |
 | mAP@0.50:0.95 | 0.7938 (79.4%) |
+
+### Understanding mAP
+
+Mean Average Precision (mAP) is an object-detection metric, so it is not reported for
+the classifier:
+
+- **mAP@0.50** averages precision across all classes at an intersection-over-union (IoU)
+  threshold of 0.50. It measures whether a predicted box overlaps a ground-truth box by
+  at least 50%.
+- **mAP@0.50:0.95** averages AP over IoU thresholds from 0.50 through 0.95 in steps of
+  0.05. This is a stricter and more complete localization measure.
+- A classifier has no predicted bounding boxes, so IoU-based mAP is not applicable.
 
 ### Per-class detection results
 
@@ -63,6 +93,32 @@ For each image, the ROC score is the highest confidence among predicted `acciden
 ![Image-level accident ROC curve](image_level_roc_curve.png)
 
 [Download image-level ROC points and thresholds](image_level_roc_curve.csv).
+
+## Accident classifier metrics
+
+- **Checkpoint:** `runs/classify/runs/classify/accident_cls/weights/best.pt`
+- **Validation split:** 98 images (46 accident, 52 non-accident)
+- **Task:** Binary whole-image classification
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 96.94% |
+| Precision | 95.74% |
+| Recall / sensitivity | 97.83% |
+| Specificity | 96.15% |
+| F1 | 96.77% |
+| ROC AUC | 0.9921 |
+| mAP@0.50 | N/A |
+| mAP@0.50:0.95 | N/A |
+
+### Classifier confusion matrix
+
+| Actual \ Predicted | Accident | Non Accident |
+|---|---:|---:|
+| Accident | 45 (TP) | 1 (FN) |
+| Non Accident | 2 (FP) | 50 (TN) |
+
+![Classifier confusion matrix](../../runs/classify/runs/classify/accident_cls/confusion_matrix.png)
 
 ## Detection confusion matrix
 
