@@ -9,7 +9,7 @@ from typing import Iterator
 import cv2
 from ultralytics import YOLO
 
-VEHICLE_LABELS = ("bicycle", "car", "motorcycle", "bus", "truck")
+VEHICLE_LABELS = ("bicycle", "car", "motorcycle", "bus", "truck", "auto_rickshaw")
 
 
 @dataclass
@@ -123,7 +123,66 @@ def draw_accident_boxes(frame, result, model_names) -> bool:
     return bool(kept)
 
 
-def process_video(video_path: str | Path, model: YOLO, output_dir: str | Path, confidence: float = 0.2, image_size: int = 640, alert_frames: int = 15, confirmation_frames: int = 45, accident_classifier: YOLO | None = None, classifier_confidence: float = 0.45, vehicle_model: YOLO | None = None, accident_model: YOLO | None = None) -> Iterator[dict]:
+def draw_rickshaw_boxes(frame, result, model_names) -> list[tuple[int, int, int, int]]:
+    boxes = getattr(result, "boxes", None)
+    if boxes is None or getattr(boxes, "xyxy", None) is None:
+        return []
+
+    class_ids = boxes.cls.int().cpu().tolist()
+    coordinates = boxes.xyxy.int().cpu().tolist()
+    confidence_tensor = getattr(boxes, "conf", None)
+    confidences = (
+        confidence_tensor.float().cpu().tolist()
+        if confidence_tensor is not None
+        else [1.0] * len(coordinates)
+    )
+    names = model_names.items() if isinstance(model_names, dict) else enumerate(model_names)
+    rickshaw_ids = {
+        int(class_id)
+        for class_id, label in names
+        if str(label).strip().lower() in {"rickshaw", "auto-rickshaw"}
+    }
+
+    height, width = frame.shape[:2]
+    detections = []
+    for class_id, coordinates_box, confidence in zip(class_ids, coordinates, confidences):
+        if int(class_id) not in rickshaw_ids:
+            continue
+        left, top, right, bottom = (int(value) for value in coordinates_box)
+        left, right = max(0, min(left, width - 1)), max(0, min(right, width - 1))
+        top, bottom = max(0, min(top, height - 1)), max(0, min(bottom, height - 1))
+        if right <= left or bottom <= top:
+            continue
+
+        cv2.rectangle(frame, (left, top), (right, bottom), (0, 200, 0), 2)
+        label = f"Auto-rickshaw {float(confidence):.2f}"
+        cv2.putText(
+            frame,
+            label,
+            (left, max(14, top - 6)),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.5,
+            (0, 200, 0),
+            2,
+            cv2.LINE_AA,
+        )
+        detections.append((left, top, right, bottom))
+    return detections
+
+
+def boxes_overlap(box_a: tuple[int, int, int, int], box_b: tuple[int, int, int, int]) -> bool:
+    left = max(box_a[0], box_b[0])
+    top = max(box_a[1], box_b[1])
+    right = min(box_a[2], box_b[2])
+    bottom = min(box_a[3], box_b[3])
+    intersection = max(0, right - left) * max(0, bottom - top)
+    area_a = max(0, box_a[2] - box_a[0]) * max(0, box_a[3] - box_a[1])
+    area_b = max(0, box_b[2] - box_b[0]) * max(0, box_b[3] - box_b[1])
+    union = area_a + area_b - intersection
+    return union > 0 and intersection / union >= 0.3
+
+
+def process_video(video_path: str | Path, model: YOLO, output_dir: str | Path, confidence: float = 0.2, image_size: int = 640, alert_frames: int = 15, confirmation_frames: int = 45, accident_classifier: YOLO | None = None, classifier_confidence: float = 0.45, vehicle_model: YOLO | None = None, accident_model: YOLO | None = None, rickshaw_model: YOLO | None = None) -> Iterator[dict]:
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
     capture = cv2.VideoCapture(str(video_path))
@@ -145,8 +204,13 @@ def process_video(video_path: str | Path, model: YOLO, output_dir: str | Path, c
 
     detection_model = vehicle_model or model
     accident_detector = accident_model or model
-    model_names = set(detection_model.names.values()) if isinstance(detection_model.names, dict) else set(detection_model.names)
-    class_filter = None if "accident" in model_names else [1, 2, 3, 5, 7]
+    model_names = detection_model.names
+    named_classes = model_names.items() if isinstance(model_names, dict) else enumerate(model_names)
+    class_filter = [
+        int(class_id)
+        for class_id, label in named_classes
+        if str(label).strip().lower() in VEHICLE_LABELS
+    ] or None
 
     try:
         while True:
@@ -158,12 +222,27 @@ def process_video(video_path: str | Path, model: YOLO, output_dir: str | Path, c
 
             detection_result = detection_model.track(frame, persist=True, conf=confidence, imgsz=image_size, classes=class_filter, tracker="bytetrack.yaml", verbose=False)[0]
             annotated = detection_result.plot()
+            rickshaw_boxes = []
+            if rickshaw_model is not None:
+                rickshaw_result = rickshaw_model.predict(
+                    frame, conf=confidence, imgsz=image_size, verbose=False
+                )[0]
+                rickshaw_boxes = draw_rickshaw_boxes(
+                    annotated, rickshaw_result, rickshaw_model.names
+                )
             counts = {label: 0 for label in VEHICLE_LABELS}
             detection_names = detection_model.names
-            for class_id in detection_result.boxes.cls.int().cpu().tolist():
+            detection_class_ids = detection_result.boxes.cls.int().cpu().tolist()
+            detection_coordinates = detection_result.boxes.xyxy.int().cpu().tolist()
+            for class_id, coordinates in zip(detection_class_ids, detection_coordinates):
                 label = detection_names[int(class_id)]
-                if label in counts:
+                detection_box = tuple(int(value) for value in coordinates)
+                if label in counts and not any(
+                    boxes_overlap(detection_box, rickshaw_box)
+                    for rickshaw_box in rickshaw_boxes
+                ):
                     counts[label] += 1
+            counts["auto_rickshaw"] += len(rickshaw_boxes)
 
             accident_conf = max(0.08, min(confidence, 0.25))
             accident_result = accident_detector.predict(frame, conf=accident_conf, imgsz=image_size, verbose=False)[0]

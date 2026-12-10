@@ -238,6 +238,53 @@ Optional arguments include:
 
 The training script creates YOLO runs under `runs/accident/` and copies the new best checkpoint to `accident_best.pt`.
 
+## Training an Indian-Traffic Vehicle Detector
+
+The dashboard uses `vehicle_best.pt` for vehicle detection when that checkpoint exists; otherwise it falls back to the pretrained YOLO model. The accident model is separate and is not replaced by vehicle training. The Roboflow Rickshaw dataset is single-class, so train it as a supplemental model; the dashboard combines its rickshaw detections with the existing vehicle detector rather than replacing that detector.
+
+For a complete custom six-class detector, the vehicle training configuration is in `vehicle_dataset.yaml`. Its classes are:
+
+```text
+0: auto-rickshaw
+1: bicycle
+2: car
+3: motorcycle
+4: bus
+5: truck
+```
+
+Place your own traffic images and YOLO-format bounding-box labels in this layout:
+
+```text
+datasets/vehicles/
+  images/
+    train/
+    val/
+  labels/
+    train/
+    val/
+```
+
+Each label file must have the same base filename as its image. Each annotated object uses a line in the format `class_id center_x center_y width height`, with coordinates normalized from 0 to 1. Annotate all target vehicles in each image, using the class IDs above. Include a variety of Indian road scenes, distances, lighting, and vehicle angles in both training and validation data. The current taxonomy counts small trucks as `truck`; add a separate class and relabel the dataset if they need their own count.
+
+After adding and annotating the dataset, train the model with:
+
+```powershell
+python train_vehicle_model.py --epochs 100 --imgsz 960 --batch 8
+```
+
+The script saves training runs under `runs/vehicles/` and copies the best checkpoint to `vehicle_best.pt`, which the dashboard will load automatically. Use `--device 0` for a CUDA GPU or `--device cpu` to select the training device.
+
+### Train the supplemental Rickshaw detector
+
+The [quidsML Rickshaw dataset](https://universe.roboflow.com/quidsml/rickshaw) contains one class (`rickshaw`) and 275 images. Its license is CC BY 4.0. Install the project requirements, set your Roboflow API key in `ROBOFLOW_API_KEY`, then run:
+
+```powershell
+python train_rickshaw_model.py --version 1 --epochs 100 --imgsz 960 --batch 8
+```
+
+The script downloads the YOLOv8 export, stores training runs under `runs/rickshaw/`, and saves the best checkpoint as `rickshaw_best.pt`. The dashboard loads this checkpoint as an additional detector when present, labels the class as `Auto-rickshaw`, and avoids double-counting overlapping detections from the vehicle model. To train from an export you already downloaded, pass its folder with `--dataset-root`; it must contain `data.yaml` with only the `rickshaw` class. Use `--device 0` for CUDA or `--device cpu` for CPU training.
+
 ## Dataset and Class Names
 
 The accident-detection dataset uses these classes:

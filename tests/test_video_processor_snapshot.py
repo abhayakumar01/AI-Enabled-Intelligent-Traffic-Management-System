@@ -133,16 +133,22 @@ def test_process_video_uses_vehicle_model_for_vehicle_counts(tmp_path: Path) -> 
             pass
 
     class FakeVehicleModel:
-        names = {1: "car", 2: "motorcycle", 5: "bus", 7: "bicycle"}
+        names = {
+            0: "auto-rickshaw",
+            1: "car",
+            2: "motorcycle",
+            5: "bus",
+            7: "bicycle",
+        }
         tracking_options = None
 
         def track(self, *args, **kwargs):
             self.tracking_options = kwargs
 
             class VehicleBoxes:
-                cls = _FakeTensor([1, 2])
-                id = _FakeTensor([10, 11])
-                xyxy = _FakeTensor([[0, 0, 10, 10], [10, 10, 20, 20]])
+                cls = _FakeTensor([0, 1, 2])
+                id = _FakeTensor([9, 10, 11])
+                xyxy = _FakeTensor([[0, 0, 10, 10], [10, 10, 20, 20], [20, 20, 30, 30]])
 
             class VehicleResult:
                 boxes = VehicleBoxes()
@@ -178,8 +184,85 @@ def test_process_video_uses_vehicle_model_for_vehicle_counts(tmp_path: Path) -> 
         )
 
     first = updates[0]
-    assert first["vehicles"] == 2
+    assert first["vehicles"] == 3
+    assert first["counts"]["auto-rickshaw"] == 1
     assert first["counts"]["car"] == 1
     assert first["counts"]["motorcycle"] == 1
     assert vehicle_model.tracking_options["tracker"] == "bytetrack.yaml"
+    assert vehicle_model.tracking_options["classes"] == [0, 1, 2, 5, 7]
     assert accident_model.was_predicted
+
+
+def test_process_video_adds_rickshaw_detector_without_double_counting(tmp_path: Path) -> None:
+    class FakeCapture:
+        def __init__(self):
+            self.frames = [np.zeros((64, 64, 3), dtype=np.uint8)]
+            self.index = 0
+
+        def isOpened(self):
+            return True
+
+        def read(self):
+            if self.index < len(self.frames):
+                frame = self.frames[self.index]
+                self.index += 1
+                return True, frame
+            return False, None
+
+        def get(self, prop):
+            return 30.0 if prop == 5 else 1 if prop == 7 else 0
+
+        def release(self):
+            pass
+
+    class VehicleModel:
+        names = {0: "car"}
+
+        def track(self, *args, **kwargs):
+            class VehicleBoxes:
+                cls = _FakeTensor([0])
+                id = _FakeTensor([7])
+                xyxy = _FakeTensor([[5, 5, 30, 30]])
+
+            class VehicleResult:
+                boxes = VehicleBoxes()
+
+                def plot(self):
+                    return np.zeros((64, 64, 3), dtype=np.uint8)
+
+            return [VehicleResult()]
+
+    class RickshawModel:
+        names = {0: "rickshaw"}
+
+        def predict(self, *args, **kwargs):
+            class RickshawBoxes:
+                cls = _FakeTensor([0])
+                xyxy = _FakeTensor([[6, 6, 29, 29]])
+                conf = _FakeTensor([0.91])
+
+            class RickshawResult:
+                boxes = RickshawBoxes()
+
+            return [RickshawResult()]
+
+    class AccidentModel:
+        names = {0: "accident"}
+
+        def predict(self, *args, **kwargs):
+            return [_FakeResult()]
+
+    with patch("video_processor.cv2.VideoCapture", return_value=FakeCapture()):
+        updates = list(
+            process_video(
+                "dummy.mp4",
+                AccidentModel(),
+                tmp_path / "rickshaw_runs",
+                vehicle_model=VehicleModel(),
+                rickshaw_model=RickshawModel(),
+            )
+        )
+
+    assert updates[0]["counts"]["auto-rickshaw"] == 1
+    assert updates[0]["counts"]["car"] == 0
+    assert updates[0]["vehicles"] == 1

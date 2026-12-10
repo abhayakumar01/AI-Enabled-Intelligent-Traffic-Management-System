@@ -29,9 +29,16 @@ ACCIDENT_CANDIDATES = [
     ROOT / "yolov8s.pt",
 ]
 ACCIDENT_MODEL_PATH = next((path for path in ACCIDENT_CANDIDATES if path.exists()), ROOT / "yolov8s.pt")
-VEHICLE_MODEL_PATH = ROOT / "yolov8s.pt"
-if not VEHICLE_MODEL_PATH.exists():
-    VEHICLE_MODEL_PATH = ROOT / "yolov8n.pt"
+VEHICLE_MODEL_CANDIDATES = [
+    ROOT / "vehicle_best.pt",
+    ROOT / "yolov8s.pt",
+    ROOT / "yolov8n.pt",
+]
+VEHICLE_MODEL_PATH = next(
+    (path for path in VEHICLE_MODEL_CANDIDATES if path.exists()),
+    ROOT / "yolov8s.pt",
+)
+RICKSHAW_MODEL_PATH = ROOT / "rickshaw_best.pt"
 
 CLASSIFIER_CANDIDATES = [
     ROOT / "runs" / "classify" / "runs" / "classify" / "accident_cls" / "weights" / "best.pt",
@@ -61,6 +68,13 @@ def load_model() -> YOLO:
 @st.cache_resource
 def load_vehicle_model() -> YOLO:
     return YOLO(str(VEHICLE_MODEL_PATH))
+
+
+@st.cache_resource
+def load_rickshaw_model() -> YOLO | None:
+    if not RICKSHAW_MODEL_PATH.exists():
+        return None
+    return YOLO(str(RICKSHAW_MODEL_PATH))
 
 
 @st.cache_resource
@@ -190,7 +204,7 @@ if start and video is not None:
     status_view = st.empty()
     classifier_status = " with accident classifier" if CLASSIFIER_PATH.exists() else ""
     progress = st.progress(0, text=f"Loading {ACCIDENT_MODEL_PATH.name}{classifier_status}...")
-    metrics = st.columns(8)
+    metrics = st.columns(9)
     metric_slots = [column.empty() for column in metrics]
     incident_view = st.container()
     updates = None
@@ -208,6 +222,7 @@ if start and video is not None:
             confirmation_frames=int(confirmation_frames),
             accident_classifier=load_accident_classifier(),
             vehicle_model=load_vehicle_model(),
+            rickshaw_model=load_rickshaw_model(),
         )
         last_update = None
         saved = 0
@@ -224,13 +239,14 @@ if start and video is not None:
                 status_view.info("Monitoring traffic...")
             if update["frame_number"] == 1 or update["frame_number"] % 5 == 0 or not total:
                 metric_slots[0].metric("Total", update["vehicles"])
-                metric_slots[1].metric("Bicycle", update["counts"]["bicycle"])
-                metric_slots[2].metric("Car", update["counts"]["car"])
-                metric_slots[3].metric("Motorcycle", update["counts"]["motorcycle"])
-                metric_slots[4].metric("Bus", update["counts"]["bus"])
-                metric_slots[5].metric("Truck", update["counts"]["truck"])
-                metric_slots[6].metric("FPS", update["fps"])
-                metric_slots[7].metric("Latency", f"{update['latency']} ms")
+                metric_slots[1].metric("Auto-rickshaw", update["counts"].get("auto_rickshaw", 0))
+                metric_slots[2].metric("Bicycle", update["counts"]["bicycle"])
+                metric_slots[3].metric("Car", update["counts"]["car"])
+                metric_slots[4].metric("Motorcycle", update["counts"]["motorcycle"])
+                metric_slots[5].metric("Bus", update["counts"]["bus"])
+                metric_slots[6].metric("Truck", update["counts"]["truck"])
+                metric_slots[7].metric("FPS", update["fps"])
+                metric_slots[8].metric("Latency", f"{update['latency']} ms")
             for incident in update["incidents"]:
                 saved += 1
                 with incident_view:
@@ -259,13 +275,14 @@ if start and video is not None:
         if last_update is not None:
             counts = last_update["counts"]
             metric_slots[0].metric("Total", last_update["vehicles"])
-            metric_slots[1].metric("Bicycle", counts["bicycle"])
-            metric_slots[2].metric("Car", counts["car"])
-            metric_slots[3].metric("Motorcycle", counts["motorcycle"])
-            metric_slots[4].metric("Bus", counts["bus"])
-            metric_slots[5].metric("Truck", counts["truck"])
-            metric_slots[6].metric("FPS", last_update["fps"])
-            metric_slots[7].metric("Latency", f"{last_update['latency']} ms")
+            metric_slots[1].metric("Auto-rickshaw", counts.get("auto_rickshaw", 0))
+            metric_slots[2].metric("Bicycle", counts["bicycle"])
+            metric_slots[3].metric("Car", counts["car"])
+            metric_slots[4].metric("Motorcycle", counts["motorcycle"])
+            metric_slots[5].metric("Bus", counts["bus"])
+            metric_slots[6].metric("Truck", counts["truck"])
+            metric_slots[7].metric("FPS", last_update["fps"])
+            metric_slots[8].metric("Latency", f"{last_update['latency']} ms")
         progress.progress(1.0, text="Video processing complete")
         st.success(f"Saved {saved} confirmed incident image(s) in {run_dir}" if saved else "Complete: no confirmed accident snapshot was created.")
     except Exception as error:
@@ -284,5 +301,5 @@ try:
     data = json.loads((ROOT / "traffic_data.json").read_text(encoding="utf-8"))
 except (OSError, json.JSONDecodeError):
     data = {}
-for column, label, key in zip(st.columns(5), ("Cars", "Bicycles", "Motorcycles", "Buses", "Trucks"), ("cars", "bicycles", "motorcycles", "buses", "trucks")):
+for column, label, key in zip(st.columns(6), ("Auto-rickshaws", "Cars", "Bicycles", "Motorcycles", "Buses", "Trucks"), ("auto_rickshaws", "cars", "bicycles", "motorcycles", "buses", "trucks")):
     column.metric(label, data.get(key, 0))

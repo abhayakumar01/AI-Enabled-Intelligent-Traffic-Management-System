@@ -1,0 +1,22 @@
+# train: datasets/vehicles/images/train
+# val: datasets/vehicles/images/val
+# test: datasets/vehicles/images/test
+
+# names:
+#   0: auto-rickshaw
+#   1: bicycle
+#   2: car
+#   3: motorcycle
+#   4: bus
+#   5: truck
+train: datasets/vehicle/images/train
+val: datasets/vehicle/images/val
+
+# Keep this order identical to VEHICLE_CLASSES in prepare_vehicle_dataset.py
+names:
+  0: car
+  1: motorcycle
+  2: auto_rickshaw
+  3: truck
+  4: bus
+  5: bicycle
