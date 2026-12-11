@@ -9,7 +9,14 @@ from typing import Iterator
 import cv2
 from ultralytics import YOLO
 
+from accident_decision import AccidentDecision, DecisionConfig
+
 VEHICLE_LABELS = ("bicycle", "car", "motorcycle", "bus", "truck", "auto_rickshaw")
+
+
+def normalize_label(name) -> str:
+    """'Auto-Rickshaw', 'auto rickshaw' and 'auto_rickshaw' all become 'auto_rickshaw'."""
+    return str(name).strip().lower().replace("-", "_").replace(" ", "_")
 
 
 @dataclass
@@ -123,6 +130,31 @@ def draw_accident_boxes(frame, result, model_names) -> bool:
     return bool(kept)
 
 
+def best_accident_confidence(result, model_names) -> float | None:
+    """Highest confidence among boxes labelled 'accident', or None when there is none.
+
+    Works with real Ultralytics results and with simple test doubles that have no `conf`.
+    """
+    boxes = getattr(result, "boxes", None)
+    if boxes is None or getattr(boxes, "cls", None) is None:
+        return None
+    class_ids = boxes.cls.int().cpu().tolist()
+    confidence_tensor = getattr(boxes, "conf", None)
+    confidences = (
+        confidence_tensor.float().cpu().tolist()
+        if confidence_tensor is not None
+        else [1.0] * len(class_ids)
+    )
+    return max(
+        (
+            float(confidence)
+            for class_id, confidence in zip(class_ids, confidences)
+            if str(model_names[int(class_id)]).strip().lower() == "accident"
+        ),
+        default=None,
+    )
+
+
 def draw_rickshaw_boxes(frame, result, model_names) -> list[tuple[int, int, int, int]]:
     boxes = getattr(result, "boxes", None)
     if boxes is None or getattr(boxes, "xyxy", None) is None:
@@ -140,7 +172,7 @@ def draw_rickshaw_boxes(frame, result, model_names) -> list[tuple[int, int, int,
     rickshaw_ids = {
         int(class_id)
         for class_id, label in names
-        if str(label).strip().lower() in {"rickshaw", "auto-rickshaw"}
+        if normalize_label(label) in {"rickshaw", "auto_rickshaw"}
     }
 
     height, width = frame.shape[:2]
@@ -182,7 +214,27 @@ def boxes_overlap(box_a: tuple[int, int, int, int], box_b: tuple[int, int, int, 
     return union > 0 and intersection / union >= 0.3
 
 
-def process_video(video_path: str | Path, model: YOLO, output_dir: str | Path, confidence: float = 0.2, image_size: int = 640, alert_frames: int = 15, confirmation_frames: int = 45, accident_classifier: YOLO | None = None, classifier_confidence: float = 0.45, vehicle_model: YOLO | None = None, accident_model: YOLO | None = None, rickshaw_model: YOLO | None = None) -> Iterator[dict]:
+def process_video(
+    video_path: str | Path,
+    model: YOLO,
+    output_dir: str | Path,
+    confidence: float = 0.2,
+    image_size: int = 640,
+    alert_frames: int = 15,
+    confirmation_frames: int = 45,
+    accident_classifier: YOLO | None = None,
+    classifier_confidence: float = 0.45,
+    vehicle_model: YOLO | None = None,
+    accident_model: YOLO | None = None,
+    rickshaw_model: YOLO | None = None,
+    decision_config: DecisionConfig | None = None,
+) -> Iterator[dict]:
+    """Process a video frame by frame and yield one status dict per frame.
+
+    alert_frames, confirmation_frames and classifier_confidence are kept so existing callers
+    still work. The accident decision itself now comes from AccidentDecision, whose timing is
+    set in seconds through `decision_config` (see accident_decision.py).
+    """
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
     capture = cv2.VideoCapture(str(video_path))
@@ -194,13 +246,15 @@ def process_video(video_path: str | Path, model: YOLO, output_dir: str | Path, c
     previous_centers: dict[int, tuple[int, int]] = {}
     stopped: dict[int, int] = {}
     moving: dict[int, int] = {}
-    confirmed: set[int] = set()
     incidents: list[Incident] = []
     previous_time = time.perf_counter()
     frame_number = 0
-    accident_streak = 0
-    custom_accident_saved = False
     last_classifier_probability = 0.0
+    decision = AccidentDecision(
+        fps_source,
+        decision_config or DecisionConfig(),
+        has_classifier=accident_classifier is not None,
+    )
 
     detection_model = vehicle_model or model
     accident_detector = accident_model or model
@@ -209,7 +263,7 @@ def process_video(video_path: str | Path, model: YOLO, output_dir: str | Path, c
     class_filter = [
         int(class_id)
         for class_id, label in named_classes
-        if str(label).strip().lower() in VEHICLE_LABELS
+        if normalize_label(label) in VEHICLE_LABELS
     ] or None
 
     try:
@@ -235,7 +289,7 @@ def process_video(video_path: str | Path, model: YOLO, output_dir: str | Path, c
             detection_class_ids = detection_result.boxes.cls.int().cpu().tolist()
             detection_coordinates = detection_result.boxes.xyxy.int().cpu().tolist()
             for class_id, coordinates in zip(detection_class_ids, detection_coordinates):
-                label = detection_names[int(class_id)]
+                label = normalize_label(detection_names[int(class_id)])
                 detection_box = tuple(int(value) for value in coordinates)
                 if label in counts and not any(
                     boxes_overlap(detection_box, rickshaw_box)
@@ -244,6 +298,7 @@ def process_video(video_path: str | Path, model: YOLO, output_dir: str | Path, c
                     counts[label] += 1
             counts["auto_rickshaw"] += len(rickshaw_boxes)
 
+            # --- Accident detector: supporting evidence (and the red boxes for the operator) ---
             accident_conf = max(0.08, min(confidence, 0.25))
             accident_result = accident_detector.predict(frame, conf=accident_conf, imgsz=image_size, verbose=False)[0]
             detected_accident = draw_accident_boxes(
@@ -251,9 +306,14 @@ def process_video(video_path: str | Path, model: YOLO, output_dir: str | Path, c
                 accident_result,
                 accident_detector.names,
             )
+            detector_conf = (
+                best_accident_confidence(accident_result, accident_detector.names)
+                if detected_accident
+                else None
+            )
 
-            classifier_accident = False
-            accident_probability = last_classifier_probability
+            # --- Accident classifier: the gate. classifier_reading is None on frames where it did not run ---
+            classifier_reading = None
             if accident_classifier is not None and (frame_number % 3 == 0 or detected_accident):
                 classification = accident_classifier(frame, imgsz=224, verbose=False)[0]
                 if classification.probs is not None:
@@ -263,30 +323,17 @@ def process_video(video_path: str | Path, model: YOLO, output_dir: str | Path, c
                         None,
                     )
                     if accident_class_id is not None:
-                        accident_probability = float(classification.probs.data[accident_class_id])
-                        last_classifier_probability = accident_probability
-                        classifier_accident = accident_probability >= max(0.80, classifier_confidence)
-            elif accident_classifier is not None:
-                classifier_accident = accident_probability >= max(0.80, classifier_confidence)
+                        last_classifier_probability = float(classification.probs.data[accident_class_id])
+                        classifier_reading = last_classifier_probability
 
-            accident_evidence = detected_accident or classifier_accident
-            accident_streak = accident_streak + 1 if accident_evidence else 0
-            if not accident_evidence:
-                custom_accident_saved = False
-
-            if accident_probability > 0 and accident_probability < 0.80:
-                accident_evidence = False
-                accident_streak = 0
-
+            # --- Vehicle tracking: motion evidence ---
             current_centers: dict[int, tuple[int, int]] = {}
-            alert_ids: set[int] = set()
-            confirmed_ids: set[int] = set()
             if detection_result.boxes.id is not None:
                 ids = detection_result.boxes.id.int().cpu().tolist()
                 boxes = detection_result.boxes.xyxy.int().cpu().tolist()
                 labels = detection_result.boxes.cls.int().cpu().tolist()
                 for track_id, box, class_id in zip(ids, boxes, labels):
-                    label = detection_names[int(class_id)]
+                    label = normalize_label(detection_names[int(class_id)])
                     if label not in counts:
                         continue
                     left, top, right, bottom = box
@@ -303,39 +350,16 @@ def process_video(video_path: str | Path, model: YOLO, output_dir: str | Path, c
                         stopped[track_id] = stopped.get(track_id, 0) + 1
                     else:
                         stopped[track_id] = 0
-                    if stopped[track_id] >= alert_frames:
-                        alert_ids.add(track_id)
-                    if stopped[track_id] >= confirmation_frames:
-                        confirmed_ids.add(track_id)
 
-            low_speed_streak = 0
-            for tracked_id, previous in previous_centers.items():
-                current = current_centers.get(tracked_id)
-                if current is None:
-                    continue
-                movement = abs(current[0] - previous[0]) + abs(current[1] - previous[1])
-                if movement <= 8:
-                    low_speed_streak += 1
-
-            strong_accident = accident_probability >= 0.90 and low_speed_streak >= 3
-            accident_alert = bool(alert_ids) or (strong_accident and accident_streak >= max(2, alert_frames // 3))
-            detector_snapshot_threshold = max(4, confirmation_frames // 4)
-            detector_snapshot_ready = (strong_accident or accident_evidence) and accident_streak >= detector_snapshot_threshold
-            confirmed_accident = bool(confirmed_ids) or (strong_accident and accident_streak >= max(5, confirmation_frames // 2)) or detector_snapshot_ready
+            # --- Decision: classifier gates, detector and motion support ---
+            stopped_count = sum(1 for track_id in current_centers if stopped.get(track_id, 0) >= 5)
+            result = decision.update(classifier_reading, detector_conf, stopped_count)
+            accident_alert = result.alert
+            confirmed_accident = result.confirmed_active
 
             timestamp = frame_number / fps_source
             new_incidents: list[Incident] = []
-            for track_id in confirmed_ids - confirmed:
-                confirmed.add(track_id)
-                cv2.putText(annotated, "CONFIRMED ACCIDENT - SNAPSHOT SAVED", (15, 35), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
-                incident = create_incident_snapshot(output, annotated, frame_number, timestamp, track_id=track_id)
-                if incident is None:
-                    continue
-                incidents.append(incident)
-                new_incidents.append(incident)
-
-            if detector_snapshot_ready and not custom_accident_saved:
-                custom_accident_saved = True
+            if result.confirmed:  # True on exactly one frame per accident
                 cv2.putText(annotated, "CONFIRMED ACCIDENT - SNAPSHOT SAVED", (15, 35), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
                 incident = create_incident_snapshot(output, annotated, frame_number, timestamp, label="detector")
                 if incident is not None:
@@ -356,6 +380,8 @@ def process_video(video_path: str | Path, model: YOLO, output_dir: str | Path, c
                 "latency": round((time.perf_counter() - started) * 1000, 2),
                 "accident_alert": accident_alert,
                 "confirmed_accident": confirmed_accident,
+                "decision_state": result.state,
+                "gate_score": round(result.gate_score, 3),
                 "incidents": new_incidents,
             }
     finally:

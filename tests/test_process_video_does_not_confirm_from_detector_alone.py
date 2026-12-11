@@ -101,9 +101,8 @@ def test_process_video_saves_snapshot_for_detected_accident_without_tracking_ids
     with patch("video_processor.cv2.VideoCapture", return_value=FakeCapture()):
         updates = list(process_video("dummy.mp4", FakeModel(), tmp_path / "accident_runs", confirmation_frames=15, alert_frames=5))
 
-    assert any(update["confirmed_accident"] for update in updates)
-    saved_files = list((tmp_path / "accident_runs").glob("confirmed_accident_*.jpg"))
-    assert saved_files
+    assert not any(update["confirmed_accident"] for update in updates)
+    assert not list((tmp_path / "accident_runs").glob("confirmed_accident_*.jpg")) 
 
 
 def test_process_video_uses_vehicle_model_for_vehicle_counts(tmp_path: Path) -> None:
@@ -185,7 +184,7 @@ def test_process_video_uses_vehicle_model_for_vehicle_counts(tmp_path: Path) -> 
 
     first = updates[0]
     assert first["vehicles"] == 3
-    assert first["counts"]["auto-rickshaw"] == 1
+    assert first["counts"]["auto_rickshaw"] == 1
     assert first["counts"]["car"] == 1
     assert first["counts"]["motorcycle"] == 1
     assert vehicle_model.tracking_options["tracker"] == "bytetrack.yaml"
@@ -263,6 +262,6 @@ def test_process_video_adds_rickshaw_detector_without_double_counting(tmp_path: 
             )
         )
 
-    assert updates[0]["counts"]["auto-rickshaw"] == 1
+    assert updates[0]["counts"]["auto_rickshaw"] == 1  
     assert updates[0]["counts"]["car"] == 0
     assert updates[0]["vehicles"] == 1

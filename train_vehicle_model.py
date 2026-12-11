@@ -1,110 +1,3 @@
-# from __future__ import annotations
-
-# import argparse
-# import shutil
-# import tempfile
-# from pathlib import Path
-
-# import yaml
-# from ultralytics import YOLO
-
-
-# PROJECT_ROOT = Path(__file__).resolve().parent
-# ROOT_MODEL_PATH = PROJECT_ROOT / "vehicle_best.pt"
-# PROJECT_RUNS_ROOT = PROJECT_ROOT / "runs" / "vehicles"
-# IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
-
-
-# def validate_dataset(dataset_root: Path) -> None:
-#     required = [
-#         dataset_root / "images" / "train",
-#         dataset_root / "images" / "val",
-#         dataset_root / "labels" / "train",
-#         dataset_root / "labels" / "val",
-#     ]
-#     missing = [str(path) for path in required if not path.is_dir()]
-#     if missing:
-#         raise FileNotFoundError(
-#             "Dataset is missing required YOLO folders:\n" + "\n".join(missing)
-#         )
-
-#     for split in ("train", "val"):
-#         image_dir = dataset_root / "images" / split
-#         label_dir = dataset_root / "labels" / split
-#         images = [
-#             path for path in image_dir.iterdir()
-#             if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES
-#         ]
-#         labels = list(label_dir.glob("*.txt"))
-#         if not images:
-#             raise FileNotFoundError(f"No images found in {image_dir}")
-#         if not labels:
-#             raise FileNotFoundError(f"No YOLO label files found in {label_dir}")
-
-
-# def copy_best_model(best_model: Path) -> Path:
-#     if not best_model.is_file():
-#         raise FileNotFoundError(f"Training did not produce a model at {best_model}")
-#     shutil.copy2(best_model, ROOT_MODEL_PATH)
-#     print(f"Copied trained model to {ROOT_MODEL_PATH}")
-#     return ROOT_MODEL_PATH
-
-
-# def main() -> None:
-#     parser = argparse.ArgumentParser(description="Train the Indian-traffic vehicle detector.")
-#     parser.add_argument("--data", default=str(PROJECT_ROOT / "vehicle_dataset.yaml"))
-#     parser.add_argument(
-#         "--dataset-root",
-#         default=str(PROJECT_ROOT / "datasets" / "vehicles"),
-#         help="Dataset folder containing images/train, images/val, labels/train, and labels/val.",
-#     )
-#     parser.add_argument("--model", default="yolov8s.pt")
-#     parser.add_argument("--epochs", type=int, default=100)
-#     parser.add_argument("--imgsz", type=int, default=960)
-#     parser.add_argument("--batch", type=int, default=8)
-#     parser.add_argument("--device", default=None, help="Use 0 for CUDA or cpu.")
-#     args = parser.parse_args()
-
-#     data_path = Path(args.data).resolve()
-#     if not data_path.is_file():
-#         raise FileNotFoundError(f"Dataset YAML not found: {data_path}")
-#     dataset_root = Path(args.dataset_root).resolve()
-#     validate_dataset(dataset_root)
-
-#     model = YOLO(args.model)
-#     dataset_config = yaml.safe_load(data_path.read_text(encoding="utf-8"))
-#     dataset_config["path"] = str(dataset_root)
-#     dataset_config["train"] = "images/train"
-#     dataset_config["val"] = "images/val"
-#     if dataset_config.get("test"):
-#         dataset_config["test"] = "images/test"
-# #
-#     train_kwargs = {
-#         "epochs": args.epochs,
-#         "imgsz": args.imgsz,
-#         "batch": args.batch,
-#         "project": str(PROJECT_RUNS_ROOT),
-#         "name": "yolov8s_vehicles",
-#         "patience": 25,
-#         "pretrained": True,
-#         "plots": True,
-#     }
-#     if args.device:
-#         train_kwargs["device"] = args.device
-#     with tempfile.TemporaryDirectory(prefix="vehicle-yolo-") as temp_dir:
-#         runtime_data_path = Path(temp_dir) / "vehicle_dataset.yaml"
-#         runtime_data_path.write_text(
-#             yaml.safe_dump(dataset_config, sort_keys=False),
-#             encoding="utf-8",
-#         )
-#         model.train(data=str(runtime_data_path), **train_kwargs)
-#         copy_best_model(Path(model.trainer.best))
-#     print("Training complete. The dashboard will use vehicle_best.pt automatically.")
-
-
-# if __name__ == "__main__":
-#     main()
-
 """Fine-tune YOLOv8s on the vehicle dataset (car, motorcycle, auto_rickshaw, truck, bus, bicycle).
 
     python train_vehicle_model.py --epochs 100 --imgsz 960 --batch 8 --device 0
@@ -123,14 +16,21 @@ ROOT = Path(__file__).resolve().parent
 
 
 def validate_dataset(dataset_root: Path) -> None:
+    problems = []
     for split in ("train", "val"):
-        images = list((dataset_root / "images" / split).glob("*"))
-        labels = list((dataset_root / "labels" / split).glob("*.txt"))
-        if not images or not labels:
-            raise FileNotFoundError(
-                f"Missing images/labels in {dataset_root}/{split}. Run prepare_vehicle_dataset.py first."
-            )
+        image_dir = dataset_root / "images" / split
+        label_dir = dataset_root / "labels" / split
+        images = [p for p in image_dir.glob("*") if p.is_file()] if image_dir.exists() else []
+        labels = [p for p in label_dir.glob("*.txt") if p.is_file()] if label_dir.exists() else []
+        if not images:
+            problems.append(f"no images in {image_dir}")
+        if not labels:
+            problems.append(f"no label files in {label_dir}")
         print(f"{split}: {len(images)} images, {len(labels)} label files")
+    if problems:
+        raise FileNotFoundError(
+            "Dataset problems (run prepare_vehicle_dataset.py / merge_rickshaw_dataset.py first):\n" + "\n".join(problems)
+        )
 
 
 def main() -> None:
