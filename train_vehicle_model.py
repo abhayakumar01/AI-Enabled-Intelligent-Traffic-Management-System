@@ -29,7 +29,7 @@ def validate_dataset(dataset_root: Path) -> None:
         print(f"{split}: {len(images)} images, {len(labels)} label files")
     if problems:
         raise FileNotFoundError(
-            "Dataset problems (run prepare_vehicle_dataset.py / merge_rickshaw_dataset.py first):\n" + "\n".join(problems)
+            "Dataset problems (run prepare_vehicle_dataset.py first):\n" + "\n".join(problems)
         )
 
 

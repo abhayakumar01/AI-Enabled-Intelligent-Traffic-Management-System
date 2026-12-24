@@ -83,19 +83,50 @@ def copy_best_model(run_name: str) -> Path:
     return ROOT_MODEL_PATH
 
 
+def build_train_kwargs(args: argparse.Namespace, run_name: str) -> dict:
+    train_kwargs = {
+        "data": str(args.data),
+        "epochs": args.epochs,
+        "imgsz": args.imgsz,
+        "batch": args.batch,
+        "project": str(PROJECT_RUNS_ROOT),
+        "name": run_name,
+        "patience": 40,
+        "pretrained": True,
+        "plots": True,
+        "cos_lr": True,
+        "close_mosaic": 10,
+        "mosaic": 1.0,
+        "mixup": 0.15,
+        "scale": 0.90,
+        "translate": 0.10,
+        "fliplr": 0.50,
+        "multi_scale": 0.20,
+        "workers": args.workers,
+    }
+    if args.device:
+        train_kwargs["device"] = args.device
+    return train_kwargs
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train the six-class accident detector.")
+    parser = argparse.ArgumentParser(description="Train the accident detector.")
     parser.add_argument("--data", default=str(PROJECT_ROOT / "accident_dataset.yaml"))
     parser.add_argument(
         "--dataset-root",
         default=None,
         help="Dataset folder containing images/train, images/val, labels/train, and labels/val.",
     )
-    parser.add_argument("--model", default="yolov8s.pt")
+    parser.add_argument(
+        "--model",
+        default="yolov8m.pt",
+        help="Base YOLO detector. YOLOv8m is used by default for higher capacity.",
+    )
     parser.add_argument("--epochs", type=int, default=100)
     parser.add_argument("--imgsz", type=int, default=960)
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--device", default=None, help="Use 0 for CUDA or cpu.")
+    parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
 
     data_path = Path(args.data).resolve()
@@ -109,21 +140,11 @@ def main() -> None:
     validate_dataset(dataset_root)
 
     model = YOLO(args.model)
-    train_kwargs = {
-        "data": str(data_path),
-        "epochs": args.epochs,
-        "imgsz": args.imgsz,
-        "batch": args.batch,
-        "project": str(PROJECT_RUNS_ROOT),
-        "name": "yolov8s_accident",
-        "patience": 25,
-        "pretrained": True,
-        "plots": True,
-    }
-    if args.device:
-        train_kwargs["device"] = args.device
+    run_name = f"{Path(args.model).stem}_accident"
+    train_kwargs = build_train_kwargs(args, run_name)
+    train_kwargs["data"] = str(data_path)
     model.train(**train_kwargs)
-    copy_best_model("yolov8s_accident")
+    copy_best_model(run_name)
     print("Training complete. The dashboard will now use accident_best.pt automatically.")
 
 

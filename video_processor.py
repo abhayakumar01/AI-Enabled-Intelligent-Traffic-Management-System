@@ -219,7 +219,7 @@ def process_video(
     model: YOLO,
     output_dir: str | Path,
     confidence: float = 0.2,
-    image_size: int = 640,
+    image_size: int = 416,
     alert_frames: int = 15,
     confirmation_frames: int = 45,
     accident_classifier: YOLO | None = None,

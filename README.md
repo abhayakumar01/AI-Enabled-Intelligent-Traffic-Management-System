@@ -171,6 +171,8 @@ To choose another address or port:
 python -m streamlit run dashboard.py --server.address 0.0.0.0 --server.port 8507
 ```
 
+For CPU-only laptops, the dashboard defaults to 416 px processing and YOLOv8n for vehicle detection. The benchmark machine (Intel i5-1334U, 16 GB RAM, Intel Iris Xe, CPU-only PyTorch) ran YOLOv8n around 28 FPS at 416 px and `accident_best.pt` around 8 FPS at 416 px. Overall dashboard speed will be lower because it runs vehicle tracking, accident detection, optional classification, and Streamlit rendering together; expect roughly 2-8 FPS rather than real-time 30 FPS. Use 640 or 960 px only when detail is more important than speed.
+
 ## Upload and Test a Video
 
 1. Start the dashboard.
@@ -221,7 +223,7 @@ The YOLO dataset is already configured in `accident_dataset.yaml` and is present
 Train a new detector:
 
 ```bash
-python train_accident_model.py --epochs 100 --imgsz 960 --batch 8
+python train_accident_model.py --model yolov8m.pt --epochs 150 --imgsz 960 --batch 8
 ```
 
 Optional arguments include:
@@ -236,11 +238,15 @@ Optional arguments include:
 --data
 ```
 
-The training script creates YOLO runs under `runs/accident/` and copies the new best checkpoint to `accident_best.pt`.
+
+
+The training script creates YOLO runs under `runs/accident/` and copies the new best checkpoint to `accident_best.pt`. The default YOLOv8m base model has more capacity than YOLOv8s, and training enables cosine LR scheduling, mosaic/mixup augmentation, an extended patience window, and multi-scale training.
+
+The accident dataset currently contains 415 accident label files (369 train and 46 validation). Several images do not have labels and the YAML declares classes that are not represented in the supplied label files. Detection quality will improve only when those dataset gaps are addressed; YOLO augmentations cannot replace missing or incorrect accident annotations.
 
 ## Training an Indian-Traffic Vehicle Detector
 
-The dashboard uses `vehicle_best.pt` for vehicle detection when that checkpoint exists; otherwise it falls back to the pretrained YOLO model. The accident model is separate and is not replaced by vehicle training. The Roboflow Rickshaw dataset is single-class, so train it as a supplemental model; the dashboard combines its rickshaw detections with the existing vehicle detector rather than replacing that detector.
+The dashboard prefers `yolov8s.pt` for vehicle detection. The accident model is separate and is not replaced by vehicle training.
 
 For a complete custom six-class detector, the vehicle training configuration is in `vehicle_dataset.yaml`. Its classes are:
 
@@ -274,16 +280,6 @@ python train_vehicle_model.py --epochs 100 --imgsz 960 --batch 8
 ```
 
 The script saves training runs under `runs/vehicles/` and copies the best checkpoint to `vehicle_best.pt`, which the dashboard will load automatically. Use `--device 0` for a CUDA GPU or `--device cpu` to select the training device.
-
-### Train the supplemental Rickshaw detector
-
-The [quidsML Rickshaw dataset](https://universe.roboflow.com/quidsml/rickshaw) contains one class (`rickshaw`) and 275 images. Its license is CC BY 4.0. Install the project requirements, set your Roboflow API key in `ROBOFLOW_API_KEY`, then run:
-
-```powershell
-python train_rickshaw_model.py --version 1 --epochs 100 --imgsz 960 --batch 8
-```
-
-The script downloads the YOLOv8 export, stores training runs under `runs/rickshaw/`, and saves the best checkpoint as `rickshaw_best.pt`. The dashboard loads this checkpoint as an additional detector when present, labels the class as `Auto-rickshaw`, and avoids double-counting overlapping detections from the vehicle model. To train from an export you already downloaded, pass its folder with `--dataset-root`; it must contain `data.yaml` with only the `rickshaw` class. Use `--device 0` for CUDA or `--device cpu` for CPU training.
 
 ## Dataset and Class Names
 

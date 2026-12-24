@@ -1,5 +1,4 @@
 ultralytics
-roboflow
 PyYAML
 opencv-python
 numpy

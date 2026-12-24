@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 import streamlit as st
+import torch
 from ultralytics import YOLO
 
 from brevo_alerts import (
@@ -22,6 +23,7 @@ OUTPUT_ROOT = ROOT / "event_snapshots"
 
 ACCIDENT_CANDIDATES = [
     ROOT / "accident_best.pt",
+    ROOT / "runs" / "accident" / "yolov8m_accident" / "weights" / "best.pt",
     ROOT / "runs" / "accident" / "yolov8s_accident" / "weights" / "best.pt",
     ROOT / "runs" / "detect" / "runs" / "accident" / "yolov8s_accident" / "weights" / "best.pt",
     ROOT / "runs" / "detect" / "runs" / "accident" / "yolov8s_accident-3" / "weights" / "best.pt",
@@ -30,9 +32,8 @@ ACCIDENT_CANDIDATES = [
 ]
 ACCIDENT_MODEL_PATH = next((path for path in ACCIDENT_CANDIDATES if path.exists()), ROOT / "yolov8s.pt")
 VEHICLE_MODEL_CANDIDATES = [
-    ROOT / "vehicle_best.pt",
-    ROOT / "yolov8s.pt",
     ROOT / "yolov8n.pt",
+    ROOT / "yolov8s.pt",
 ]
 VEHICLE_MODEL_PATH = next(
     (path for path in VEHICLE_MODEL_CANDIDATES if path.exists()),
@@ -49,6 +50,10 @@ CLASSIFIER_CANDIDATES = [
 CLASSIFIER_PATH = next((path for path in CLASSIFIER_CANDIDATES if path.exists()), ROOT / "runs" / "classify" / "runs" / "classify" / "accident_cls" / "weights" / "best.pt")
 
 DEFAULT_SENDER_EMAIL = "abhayajb999@gmail.com"
+
+# The project targets CPU-only laptops by default. This also avoids torch spending
+# extra threads than the hybrid-core i5-1334U can keep effectively busy.
+torch.set_num_threads(min(8, os.cpu_count() or 1))
 
 
 def parse_email_list(value: str) -> str:
@@ -109,6 +114,12 @@ with settings_col:
         step=0.05,
         format="%.2f",
         help="Use a moderate threshold for real accident clips; this is realistic for short, noisy traffic videos.",
+    )
+    processing_resolution = st.select_slider(
+        "Processing resolution",
+        options=[416, 640, 960],
+        value=416,
+        help="416 px is recommended for CPU-only laptops; higher resolutions improve detail but run slower.",
     )
 with timing_col:
     alert_frames = st.number_input(
@@ -223,6 +234,7 @@ if start and video is not None:
             accident_classifier=load_accident_classifier(),
             vehicle_model=load_vehicle_model(),
             rickshaw_model=load_rickshaw_model(),
+            image_size=int(processing_resolution),
         )
         last_update = None
         saved = 0
